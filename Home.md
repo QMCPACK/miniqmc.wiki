@@ -36,7 +36,7 @@ This is an example how miniqmc reports. The default setting is a fake DMC run mi
 ```
 ================================== 
 Stack timer profile
-Timer                           Inclusive_time  Exclusive_time  Calls    Time_per_call
+Timer                           Inclusive_time  Exclusive_time  Calls   Time_per_call
 Total                              1.6640     0.0131              1       1.663990021
   Diffusion                        1.0446     0.0158            100       0.010445936
     Current Gradient               0.0054     0.0036          38400       0.000000140
