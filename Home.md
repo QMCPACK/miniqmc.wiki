@@ -17,8 +17,10 @@ Mixed precision can be accessed through -DQMC_MIXED_PRECISION=1
 Executables are created in ./bin folder.
 There are a few of them
 ```
-check_distancetables # checks distance table computation including e-e and e-I distances and displacements
-check_wfc            # checks wave function components including determinant and Jastrow factors.
+check_distancetables # checks distance table computation including
+                     # e-e and e-I distances and displacements
+check_wfc            # checks wave function components including
+                     # determinant and Jastrow factors.
 check_spo            # checks single particle orbitals including 3D-cubic splines.
 miniqmc              # runs a fake DMC and report the time spent in each component.
 ```
@@ -34,7 +36,7 @@ This is an example how miniqmc reports. The default setting is a fake DMC run mi
 ```
 ================================== 
 Stack timer profile
-Timer                           Inclusive_time  Exclusive_time  Calls       Time_per_call
+Timer                           Inclusive_time  Exclusive_time  Calls    Time_per_call
 Total                              1.6640     0.0131              1       1.663990021
   Diffusion                        1.0446     0.0158            100       0.010445936
     Current Gradient               0.0054     0.0036          38400       0.000000140
