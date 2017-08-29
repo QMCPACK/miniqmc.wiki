@@ -88,6 +88,16 @@ probability ![f3] and the integral is approximated statistically by the sum
 The computationally costly parts of the simulation are the generation of the 
 sample positions ![f8] and the evaluation of the local energy ![f9].  
 
+The sample positions are generated from each other in sequence in the following way:
+
+![f10]
+
+![f11]
+
+Here, ![f12] is a list of 3N gaussian distributed random numbers, ![f13] is a uniformly 
+distributed random number, and ![f14] is a ratio that depends on the value and the 
+gradient of the wavefunction ![f15].
+
 [f1]: http://chart.apis.google.com/chart?cht=tx&chl=R=[r_1,r_2,\ldots,r_N]
 [f2]: http://chart.apis.google.com/chart?cht=tx&chl=\Psi
 [f3]: http://chart.apis.google.com/chart?cht=tx&chl=P
@@ -97,3 +107,12 @@ sample positions ![f8] and the evaluation of the local energy ![f9].
 [f7]: http://chart.apis.google.com/chart?cht=tx&chl=E_{tot}\approx\frac{1}{M}\sum_{m=1}^ME_{loc}(R_m)
 [f8]: http://chart.apis.google.com/chart?cht=tx&chl=R_m
 [f9]: http://chart.apis.google.com/chart?cht=tx&chl=E_{loc}(R_m)
+[f10]: http://chart.apis.google.com/chart?cht=tx&chl=R_{tmp}=R_m%2B\tau\nabla\log\Psi(R_m)%2B\sqrt{\tau}\eta
+[f11]: http://chart.apis.google.com/chart?cht=tx&chl=R_{m%2B1}=R_{tmp}\quad~if\quad~A(R_{tmp},R_m)>u,\quad~R_{m%2B1}=R_m\quad~otherwise
+[f12]: http://chart.apis.google.com/chart?cht=tx&chl=\eta
+[f13]: http://chart.apis.google.com/chart?cht=tx&chl=u
+[f14]: http://chart.apis.google.com/chart?cht=tx&chl=A(R',R)
+[f15]: http://chart.apis.google.com/chart?cht=tx&chl=A(R',R)=f(\Psi(R'),\Psi(R),\nabla\Psi(R'),\nabla\Psi(R))
+
+
+
