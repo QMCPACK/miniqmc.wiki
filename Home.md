@@ -53,3 +53,47 @@ Total                              1.6640     0.0131              1       1.6639
       Jastrow                      0.1221     0.1221          74484       0.000001640
       Single-Particle Orbitals     0.1722     0.1722          74484       0.000002312
 ```
+
+
+## Basic quantum Monte Carlo and miniQMC
+The basic task of quantum Monte Carlo is to obtain the total energy 
+of a quantum mechanical system composed of mobile electrons and immobile 
+ions.  The system miniQMC is based on is nickel oxide (NiO), in which 
+nickel and oxygen atoms are arranged in a 3D checkerboard pattern (crystal). 
+A fixed number of immobile atoms (e.g. 16 nickel and 16 oxygen) are set 
+inside a box with periodic boundary conditions along with the physically 
+relevant electrons--18 per nickel and 6 per oxygen as 10 and 2 electrons, 
+respectively, are represented abstractly by effective force fields called 
+"pseudopotentials".
+
+Each electron in the system is represented explicitly as a point charge 
+in 3-dimensional space.  If there are N electrons, we can list the 3D 
+positions as ![f1].  The quantum mechanical wavefunction ![f2] describes the 
+probability ![f3] of finding the electrons at any given set of positions:
+
+![f4]
+
+The QMC simulation process amounts to performing an integral over the 
+electronic coordinates.  The total energy is just the sum of the local 
+energy of each particular set of electronic coordinates weighted by its 
+probability of occurrence:
+
+![f5]
+
+In Monte Carlo, a sequence of electron positions (![f6]) are sampled randomly with 
+probability ![f3] and the integral is approximated statistically by the sum
+
+![f7]
+
+The computationally costly parts of the simulation are the generation of the 
+sample positions ![f8] and the evaluation of the local energy ![f9].  
+
+[f1]: http://chart.apis.google.com/chart?cht=tx&chl=R=[r_1,r_2,\ldots,r_N]
+[f2]: http://chart.apis.google.com/chart?cht=tx&chl=\Psi
+[f3]: http://chart.apis.google.com/chart?cht=tx&chl=P
+[f4]: http://chart.apis.google.com/chart?cht=tx&chl=P(R)=|\Psi(R)|^2
+[f5]: http://chart.apis.google.com/chart?cht=tx&chl=E_{tot}=\int~dR|\Psi(R)|^2E_{loc}(R)
+[f6]: http://chart.apis.google.com/chart?cht=tx&chl=R_1,R_2,\ldots,R_M
+[f7]: http://chart.apis.google.com/chart?cht=tx&chl=E_{tot}\approx\frac{1}{M}\sum_{m=1}^ME_{loc}(R_m)
+[f8]: http://chart.apis.google.com/chart?cht=tx&chl=R_m
+[f9]: http://chart.apis.google.com/chart?cht=tx&chl=E_{loc}(R_m)
