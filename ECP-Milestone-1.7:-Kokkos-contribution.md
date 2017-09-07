@@ -1,4 +1,4 @@
-We develop and port two QMCPACK kernels (spline and Jastrow evaluation) to the Kokkos C++ programming model, and at least one CPU and one GPU based architecture. We make an initial assessment of:
+In this report we develop and port two QMCPACK kernels of the miniqmc miniapp (spline and Jastrow evaluations) to the Kokkos C++ programming model, and at least one CPU and one GPU based architecture. We make an initial assessment of:
 1. Capability (expressiveness, ability to achieve required levels of parallelization
 2. Performance (achieved time to solution on multiple architectures)
 3. Portability (extent of modification required for performance on multiple architectures)
