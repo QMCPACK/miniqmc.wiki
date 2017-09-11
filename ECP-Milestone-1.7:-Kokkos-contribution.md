@@ -10,9 +10,19 @@ In this report we develop and port two QMCPACK kernels of the miniqmc miniapp (s
 Desired improvements and extensions to improve the objective (1-3) and subjective (4,5) measures will be identified and communicated with the Kokkos team.
 
 
+# **Implementation**
 
 
-# **Conclusion**
+
+
+
+# **Assessment**
+
+
+
+
+
+# **Conclusions and Future Work**
 
 
 
