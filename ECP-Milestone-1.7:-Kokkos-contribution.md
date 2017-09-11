@@ -14,6 +14,10 @@ We implement the Kokkos C++ programming model in the spline and Jastrow kernels.
 
 ## Spline kernel
 
+### Parallel execution
+
+### Data structures
+
 
 
 ## Jastrow kernel
