@@ -17,8 +17,7 @@ Each Monte Carlo step requires the evaluation of single particle orbitals (SPOs)
 The Kokkos implementation of the spline kernel requires modifications to the data structures and expression of parallelism in the mini-app. 
 
 ### Data structures
-We conver several data structures into Kokkos _Views_. This is an abstraction for multidimensional arrays that includes a template parameters controlling in which memory space (host or device) the data resides and which data layout is imposed. 
-We convert containers for the wavefunction, its gradient and laplacian...
+The spline kernel evaluates the wavefunction, its gradient (a 3D vector containing the first derivative with respect to particle positions) and its hessian (a 3D tensor containing the second derivative with respect to particle positions). We convert several data structures related to these into _Views_ which is the Kokkos abstraction for multidimensional arrays with template parameters controlling in which memory space (host or device) the data resides and which data layout is imposed. 
 
 
 ### Parallel execution
