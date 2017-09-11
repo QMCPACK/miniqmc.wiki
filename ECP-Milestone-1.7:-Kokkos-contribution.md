@@ -10,13 +10,14 @@ Desired improvements and extensions to improve the objective (1-3) and subjectiv
 
 
 # **Implementation**
-We implement the Kokkos C++ programming model in the spline and Jastrow kernels.
+We implement the Kokkos C++ programming model in the spline and Jastrow kernels in order to achieve portability on multiple architectures.
 
 ## Spline kernel
+The Kokkos implementation of the spline kernel required modifications to the data structures and expression of parallelism in the mini-app. 
+### Data structures
 
 ### Parallel execution
 
-### Data structures
 
 
 
