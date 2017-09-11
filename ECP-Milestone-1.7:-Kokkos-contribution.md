@@ -16,6 +16,10 @@ We implement the Kokkos C++ programming model in the spline and 2-body Jastrow k
 
 
 
+## 2-body Jastrow kernel
+
+
+
 
 # **Assessment**
 
