@@ -13,8 +13,8 @@ Desired improvements and extensions to improve the objective (1-3) and subjectiv
 We implement the Kokkos C++ programming model in the spline and Jastrow kernels in order to achieve portability on multiple architectures.
 
 ## Spline kernel
-Each Monte Carlo step requires the evaluation of single particle orbitals (SPOs). The miniqmc miniapp uses 3D tricubic B-spline based orbital representation for the evaluation of the SPOs. The 3D tricubic B-spline basis is a highly efficient representation for SPOs requiring only 64 elements at any given point in space. 
-The Kokkos implementation of the spline kernel required modifications to the data structures and expression of parallelism in the mini-app. 
+Each Monte Carlo step requires the evaluation of single particle orbitals (SPOs). The miniqmc miniapp uses a 3D tricubic B-spline based orbital representation for the evaluation of the SPOs. The 3D tricubic B-spline basis is a highly efficient representation for SPOs requiring only 64 elements at any given point in space. 
+The Kokkos implementation of the spline kernel requires modifications to the data structures and expression of parallelism in the mini-app. 
 
 ### Data structures
 We conver several data structures into Kokkos _Views_. This is an abstraction for multidimensional arrays that includes a template parameters controlling in which memory space (host or device) the data resides and which data layout is imposed. 
