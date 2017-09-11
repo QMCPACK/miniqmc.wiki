@@ -16,7 +16,7 @@ We implement the Kokkos C++ programming model in the spline and Jastrow kernels 
 The Kokkos implementation of the spline kernel required modifications to the data structures and expression of parallelism in the mini-app. 
 
 ### Data structures
-We converted several data structures into Kokkos _Views_. which is an abstraction for multidimensional arrays that includes a template parameter c In Kokkos these are implemented 
+We converted several data structures such as the containers for the wavefunction, its gradient and laplacian into Kokkos _Views_. This is an abstraction for multidimensional arrays that includes a template parameter controlling where  In Kokkos these are implemented 
 
 ### Parallel execution
 
@@ -30,7 +30,7 @@ We converted several data structures into Kokkos _Views_. which is an abstractio
 
 # **Assessment**
 We assess our Kokkos implementation of the spline and Jastrow kernels on the following architectures.
-- Many-core architecture: Intel Xeon Phi
+- Many-core architecture: Intel Xeon Phi (KNL)
 - GPU: Nvidia K40 
 
 ## Spline kernel
