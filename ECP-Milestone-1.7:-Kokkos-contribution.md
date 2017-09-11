@@ -10,13 +10,13 @@ Desired improvements and extensions to improve the objective (1-3) and subjectiv
 
 
 # **Implementation**
-We implement the Kokkos C++ programming model in the spline and 2-body Jastrow kernels.
+We implement the Kokkos C++ programming model in the spline and Jastrow kernels.
 
 ## Spline kernel
 
 
 
-## 2-body Jastrow kernel
+## Jastrow kernel
 
 
 
