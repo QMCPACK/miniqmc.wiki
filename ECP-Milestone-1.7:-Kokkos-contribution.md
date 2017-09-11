@@ -23,6 +23,8 @@ We implement the Kokkos C++ programming model in the spline and Jastrow kernels.
 
 # **Assessment**
 We assess our Kokkos implementation of the spline and Jastrow kernels on the following architectures.
+- Many-core architecture: Intel Xeon Phi
+- GPU: Nvidia K40 
 
 ## Spline kernel
 
