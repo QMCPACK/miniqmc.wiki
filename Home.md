@@ -2,16 +2,50 @@
 
 ## How-To Guides
 ### Prerequisites
+* CMake
 * C/C++ compilers with C++11 support
 * BLAS/LAPACK, numerical library, use platform-optimized libraries
 ### Build miniQMC
-Building miniapps at the moment requires CMake which will be replace with Makefile upon release.
 ```
 cd build
 cmake -DCMAKE_C_COMPILER=mpicc -DCMAKE_CXX_COMPILER=mpicxx ..
 make -j 8
 ```
-Mixed precision can be accessed through -DQMC_MIXED_PRECISION=1
+CMake provides a
+ number of optional variables that can be set to control the build and
+ configure steps.  When passed to CMake, these variables will take
+ precident over the enviornmental and default variables.  To set them
+ add -D FLAG=VALUE to the configure line between the cmake command and
+ the path to the source directory.
+
+ * General build options
+
+```
+CMAKE_C_COMPILER    Set the C compiler
+CMAKE_CXX_COMPILER  Set the C++ compiler
+CMAKE_BUILD_TYPE    A variable which controls the type of build (defaults to Release).
+                    Possible values are:
+                    None (Do not set debug/optmize flags, use CMAKE_C_FLAGS or CMAKE_CXX_FLAGS)
+                    Debug (create a debug build)
+                    Release (create a release/optimized build)
+                    RelWithDebInfo (create a release/optimized build with debug info)
+                    MinSizeRel (create an executable optimized for size)
+CMAKE_C_FLAGS       Set the C flags.  Note: to prevent default debug/release flags
+                    from being used, set the CMAKE_BUILD_TYPE=None
+                    Also supported: CMAKE_C_FLAGS_DEBUG, CMAKE_C_FLAGS_RELEASE,
+                                    CMAKE_C_FLAGS_RELWITHDEBINFO
+CMAKE_CXX_FLAGS     Set the C++ flags.  Note: to prevent default debug/release flags
+                    from being used, set the CMAKE_BUILD_TYPE=None
+                    Also supported: CMAKE_CXX_FLAGS_DEBUG, CMAKE_CXX_FLAGS_RELEASE,
+                                    CMAKE_CXX_FLAGS_RELWITHDEBINFO
+```
+ * Key QMC build options
+ 
+```
+QMC_COMPLEX         Build the complex (general twist/k-point) version (1:yes, 0:no)
+QMC_MIXED_PRECISION Build the mixed precision (mixing double/float) version (1:yes, 0:no). 
+                    Use float and double for base and full precision.
+```
 
 ### Check builds
 Executables are created in ./bin folder.
