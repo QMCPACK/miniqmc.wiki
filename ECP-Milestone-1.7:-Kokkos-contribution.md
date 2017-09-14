@@ -300,7 +300,7 @@ The spline kernel evaluates the wavefunction, its gradient (a 3D vector containi
     ...
     ```
 ***
-- In
+- In _src/spline2/einspline_allocator.h_:  
   - Add multi_Bspline and Bspline functions  
   **Old**  
   ```c++
@@ -345,7 +345,7 @@ The spline kernel evaluates the wavefunction, its gradient (a 3D vector containi
     
    }
   ```
- 
+*** 
 
 
 
