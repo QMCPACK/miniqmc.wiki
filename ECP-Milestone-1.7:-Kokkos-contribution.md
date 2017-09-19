@@ -428,17 +428,37 @@ In _src/spline2/einspline_allocator.h_:
 
 *** 
 
-
-
-### Parallel execution
-In _src/QMCWaveFunctions/einspline_spo.hpp_:
-- Add _Kokkos::parallel_for_ to evaluate_vgh
+In _src/spline2/einspline_spo.hpp_:  
+- Modify data structures
   <table border="0">
   <tr>
   <td>
   <pre lang="c++">
   struct einspline_spo
   {
+    struct EvaluateVGHTag {};
+    struct EvaluateVTag {};
+    typedef Kokkos::TeamPolicy<EvaluateVGHTag> policy_vgh_t;
+    typedef Kokkos::TeamPolicy<EvaluateVTag> policy_v_t;
+    <br>
+    typedef typename Kokkos::TeamPolicy<>::member_type team_t;
+    <br>
+    // using spline_type=MultiBspline<T>;
+    // define the einspline data object type
+    using spline_type = typename bspline_traits<T, 3>::SplineType;
+    using pos_type        = TinyVector<T, 3>;
+    using vContainer_type = aligned_vector<T>;
+    using gContainer_type = VectorSoaContainer<T, 3>;
+    using hContainer_type = VectorSoaContainer<T, 6>;
+    ...
+    // mark instance as copy
+    bool is_copy;
+    <br> 
+    aligned_vector<spline_type *> einsplines;
+    aligned_vector<vContainer_type *> psi;
+    aligned_vector<gContainer_type *> grad;
+    aligned_vector<hContainer_type *> hess;
+    ...
     <br>
     <br>
     <br>
@@ -476,9 +496,32 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
     {
       nSplines         = in.nSplines;
       nSplinesPerBlock = in.nSplinesPerBlock;
-      ...
+      nBlocks          = (in.nBlocks + ncrews - 1) / ncrews;
+      firstBlock       = nBlocks * crewID;
+      lastBlock        = std::min(in.nBlocks, nBlocks * (crewID + 1));
+      nBlocks          = lastBlock - firstBlock;
+      einsplines.resize(nBlocks);
+      for (int i = 0, t = firstBlock; i < nBlocks; ++i, ++t)
+        einsplines[i] = in.einsplines[t];
+      resize();
     }
     ...
+    einspline_spo(einspline_spo_ref<T,compute_engine_type> &in, int ncrews, int crewID)
+         : Owner(false), Lattice(in.Lattice), is_copy(false)
+    {
+      nSplines         = in.nSplines;
+      nSplinesPerBlock = in.nSplinesPerBlock;
+      nBlocks          = (in.nBlocks + ncrews - 1) / ncrews;
+      firstBlock       = nBlocks * crewID;
+      lastBlock        = std::min(in.nBlocks, nBlocks * (crewID + 1));
+      nBlocks          = lastBlock - firstBlock;
+      einsplines.resize(nBlocks);
+        for (int i = 0, t = firstBlock; i < nBlocks; ++i, ++t)
+      einsplines[i] = in.einsplines[t];
+      resize();
+    }
+    ...
+    // destructors
     ~einspline_spo()
     {
       <br>
@@ -486,49 +529,96 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
       if (Owner)
         for (int i = 0; i < nBlocks; ++i)
           delete einsplines[i];
-    <br>
     }
-    ...
-    /** evaluate psi */
-    inline void evaluate_v(const pos_type &p)
+    void clean()
     {
-      auto u = Lattice.toUnit(p);
-      for (int i = 0; i < nBlocks; ++i)
-        compute_engine.evaluate_v(einsplines[i], u[0], u[1], u[2], psi[i]->data(), psi[i]->size());
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
-        <br>
+      const int n = psi.size();
+      for (int i = 0; i < n; ++i)
+      {
+        delete psi[i];
+        delete grad[i];
+        delete hess[i];
+      }
     }
-    ...
-    /** evaluate psi, grad and hess */
-    inline void evaluate_vgh(const pos_type &p)
+    // resize the containers
+    void resize()
     {
-      auto u = Lattice.toUnit(p);
-      <br>
-      for (int i = 0; i < nBlocks; ++i)
-        einsplines[i]->evaluate_vgh(u, *psi[i], *grad[i], *hess[i]);
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
-      <br>
+      if (nBlocks > psi.size())
+      {
+        clean();
+        psi.resize(nBlocks);
+        grad.resize(nBlocks);
+        hess.resize(nBlocks);
+  #pragma omp parallel for
+        for (int i = 0; i < nBlocks; ++i)
+        {
+          psi[i]  = new vContainer_type(nSplinesPerBlock);
+          grad[i] = new gContainer_type(nSplinesPerBlock);
+          hess[i] = new hContainer_type(nSplinesPerBlock);
+        }
+      }
     }
-    ...
-  </pre>  
-  </td>
-  <td>
-  <pre lang="c++">
+    // fix for general num_splines
+    void set(int nx, int ny, int nz, int num_splines, int nblocks,
+             bool init_random = true)
+    {
+      nSplines         = num_splines;
+      nBlocks          = nblocks;
+      nSplinesPerBlock = num_splines / nblocks;
+      firstBlock       = 0;
+      lastBlock        = nBlocks;
+      if (einsplines.empty())
+      {
+        Owner = true;
+        TinyVector<int, 3> ng(nx, ny, nz);
+        pos_type start(0);
+        pos_type end(1);
+        einsplines.resize(nBlocks);
+        RandomGenerator<T> myrandom(11);
+        Array<T, 3> data(nx, ny, nz);
+        std::fill(data.begin(), data.end(), T());
+        myrandom.generate_uniform(data.data(), data.size());
+          for (int i = 0; i < nBlocks; ++i)
+          {
+            einsplines[i] = myAllocator.createMultiBspline(T(0), start, end, ng, PERIODIC, nSplinesPerBlock);
+            if (init_random)
+              for (int j = 0; j < nSplinesPerBlock; ++j)
+                myAllocator.set(data.data(), einsplines[i], j);
+          }
+        }
+        resize();
+      }
+     ...
+    }
+    </pre>
+    </td>
+    <td>
+    <pre lang="c++">
   struct einspline_spo
   {
+    struct EvaluateVGHTag {};
+    struct EvaluateVTag {};
+    typedef Kokkos::TeamPolicy<EvaluateVGHTag> policy_vgh_t;
+    typedef Kokkos::TeamPolicy<EvaluateVTag> policy_v_t;
+    <br>
+    typedef typename Kokkos::TeamPolicy<>::member_type team_t;
+    <br>
+    // using spline_type=MultiBspline<T>;
+    // define the einspline data object type
+    using spline_type = typename bspline_traits<T, 3>::SplineType;
+    using pos_type        = TinyVector<T, 3>;
+    using vContainer_type = Kokkos::View<T**>;
+    using gContainer_type = Kokkos::View<T***,Kokkos::LayoutRight>;
+    using hContainer_type = Kokkos::View<T***,Kokkos::LayoutRight>;
+    ...
+    // mark instance as copy
+    bool is_copy;
+    <br> 
+    Kokkos::View<spline_type *> einsplines;
+    vContainer_type psi;
+    gContainer_type grad;
+    hContainer_type hess;
+    ...
     struct EvaluateVTag {};
     struct EvaluateVGHTag {};
     typedef Kokkos::TeamPolicy<EvaluateVTag> policy_v_t;
@@ -562,22 +652,198 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
     einspline_spo &operator=(const einspline_spo &in) = delete;
     ...
     einspline_spo(einspline_spo &in, int ncrews, int crewID)
-        : Owner(false), Lattice(in.Lattice), is_copy(false)
+        : Owner(false), Lattice(in.Lattice)
     {
       nSplines         = in.nSplines;
       nSplinesPerBlock = in.nSplinesPerBlock;
-      ...
+      nBlocks          = (in.nBlocks + ncrews - 1) / ncrews;
+      firstBlock       = nBlocks * crewID;
+      lastBlock        = std::min(in.nBlocks, nBlocks * (crewID + 1));
+      nBlocks          = lastBlock - firstBlock;
+      einsplines       = Kokkos::View<spline_type*>("einsplines",nBlocks);
+      for (int i = 0, t = firstBlock; i < nBlocks; ++i, ++t)
+        einsplines[i] = in.einsplines[t];
+      resize();
     }
     ...
+    einspline_spo(einspline_spo_ref<T,compute_engine_type> &in, int ncrews, int crewID)
+         : Owner(false), Lattice(in.Lattice), is_copy(false)
+    {
+      nSplines         = in.nSplines;
+      nSplinesPerBlock = in.nSplinesPerBlock;
+      nBlocks          = (in.nBlocks + ncrews - 1) / ncrews;
+      firstBlock       = nBlocks * crewID;
+      lastBlock        = std::min(in.nBlocks, nBlocks * (crewID + 1));
+      nBlocks          = lastBlock - firstBlock;
+      einsplines       = Kokkos::View<spline_type*>("einsplines",nBlocks);
+        for (int i = 0, t = firstBlock; i < nBlocks; ++i, ++t)
+      einsplines[i] = in.einsplines[t];
+      resize();
+    }
+    ...
+    // destructors
     ~einspline_spo()
     {
       if(! is_copy) {
-      if (psi.size()) clean();
-      if (Owner)
-        for (int i = 0; i < nBlocks; ++i)
-          delete einsplines[i];
+      if (psi.extent(0)) clean();
+      einsplines = Kokkos::View<spline_type *>() ;
+      <br>
       }
     }
+    void clean()
+    <br>
+    <br>
+    <br>
+    {
+      psi = vContainer_type()  ;
+      grad = gContainer_type()  ;
+      hess = hContainer_type() ;
+      <br>
+    }
+    // resize the containers
+    void resize()
+    {
+      if (nBlocks > psi.size())
+      {
+        clean();
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        psi = vContainer_type("Psi",nBlocks,nSplinesPerBlock) ;
+        grad = gContainer_type("Grad",nBlocks,3,nSplinesPerBlock) ;
+        hess = hContainer_type("Hess",nBlocks,6,nSplinesPerBlock);
+      }
+    }
+    // fix for general num_splines
+    void set(int nx, int ny, int nz, int num_splines, int nblocks,
+             bool init_random = true)
+    {
+      nSplines         = num_splines;
+      nBlocks          = nblocks;
+      nSplinesPerBlock = num_splines / nblocks;
+      firstBlock       = 0;
+      lastBlock        = nBlocks;
+      if (einsplines.extent(0)==0)
+      {
+        Owner = true;
+        TinyVector<int, 3> ng(nx, ny, nz);
+        pos_type start(0);
+        pos_type end(1);
+        einsplines       = Kokkos::View<spline_type*>("einsplines",nBlocks);
+        RandomGenerator<T> myrandom(11);
+        Array<T, 3> data(nx, ny, nz);
+        std::fill(data.begin(), data.end(), T());
+        myrandom.generate_uniform(data.data(), data.size());
+        for (int i = 0; i < nBlocks; ++i)
+        {
+          einsplines[i] = *myAllocator.createMultiBspline(T(0), start, end, ng, PERIODIC, nSplinesPerBlock);
+          if (init_random)
+            for (int j = 0; j < nSplinesPerBlock; ++j)
+              myAllocator.set(data.data(), &einsplines[i], j);
+        }
+      }
+      resize();
+    }
+    ...
+  }
+  </tr>
+  </table>
+
+***
+
+
+### Parallel execution
+In _src/QMCWaveFunctions/einspline_spo.hpp_:
+- Add _Kokkos::parallel_for_ to _evaluate_v_, _evaluate_vgl_ and tidy up data structures in _evaluate_v_, _evaluate_vgh_, _evaluate_vgl_
+  <table border="0">
+  <tr>
+  <td>
+  <pre lang="c++">
+  struct einspline_spo
+  {
+    ...
+    /** evaluate psi */
+    inline void evaluate_v(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_v(einsplines[i], u[0], u[1], u[2], psi[i]->data(), psi[i]->size());
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+    }
+    /** evaluate psi */
+    inline void evaluate_v_pfor(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      #pragma omp for nowait
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_v(einsplines[i], u[0], u[1], u[2], psi[i]->data(), psi[i]->size());
+    }
+    /** evaluate psi, grad and lap */
+    inline void evaluate_vgl(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_vgl(einsplines[i], u[0], u[1], u[2],
+                                    psi[i]->data(), grad[i]->data(), hess[i]->data(),
+                                    psi[i]->size());
+    }
+    /** evaluate psi, grad and lap */
+    inline void evaluate_vgl_pfor(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      #pragma omp for nowait
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_vgl(einsplines[i], u[0], u[1], u[2],
+                                    psi[i]->data(), grad[i]->data(), hess[i]->data(),
+                                    psi[i]->size());
+    }    
+    ...
+    /** evaluate psi, grad and hess */
+    inline void evaluate_vgh(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      <br>
+      for (int i = 0; i < nBlocks; ++i)
+        einsplines[i]->evaluate_vgh(u, *psi[i], *grad[i], *hess[i]);
+      <br>
+      <br>
+      <br>
+      <br>
+      <br>
+      <br>
+      <br>
+      <br>
+      <br>
+    }
+    /** evaluate psi, grad and hess */
+    inline void evaluate_vgh_pfor(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      #pragma omp for nowait
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_vgh(einsplines[i], u[0], u[1], u[2],
+                                    psi[i]->data(), grad[i]->data(), hess[i]->data(),
+                                    psi[i]->size());
+    }
+    ...
+  }
+  </pre>  
+  </td>
+  <td>
+  <pre lang="c++">
+  struct einspline_spo
+  {
     ...
     /** evaluate psi */
     inline void evaluate_v(const pos_type &p)
@@ -591,9 +857,36 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
     void operator() (const EvaluateVTag&, const team_t& team ) const {
       int block = team.league_rank();
       auto u = Lattice.toUnit(pos);
-      compute_engine.evaluate_v(einsplines[block], u[0], u[1], u[2],
-                                psi[block]->data(), psi[block]->size());
+      compute_engine.evaluate_v(&einsplines[block], u[0], u[1], u[2],
+                                &psi(block,0), psi.extent(1));
     }
+    /** evaluate psi */
+    inline void evaluate_v_pfor(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      #pragma omp for nowait
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_v(&einsplines[i], u[0], u[1], u[2], &psi(i,0), psi.extent(0));
+    }
+    /** evaluate psi, grad and lap */
+    inline void evaluate_vgl(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_vgl(&einsplines[i], u[0], u[1], u[2],
+                                    &psi(i,0), &grad(i,0,0), &hess(i,0,0),
+                                    psi.extent(1));
+    }
+    /** evaluate psi, grad and lap */
+    inline void evaluate_vgl_pfor(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      #pragma omp for nowait
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_vgl(&einsplines[i], u[0], u[1], u[2],
+                                    &psi(i,0), &grad(i,0,0), &hess(i,0,0),
+                                     psi.extent(1));
+    }    
     ...    
     /** evaluate psi, grad and hess */
     inline void evaluate_vgh(const pos_type &p)
@@ -608,17 +901,28 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
     void operator() (const EvaluateVGHTag&, const team_t& team ) const {
       int block = team.league_rank();
       auto u = Lattice.toUnit(pos);
-      compute_engine.evaluate_vgh(einsplines[block], u[0], u[1], u[2],
-                                  psi[block]->data(), grad[block]->data(), hess[block]->data(),
-                                  psi[block]->size());
+      compute_engine.evaluate_vgh(&einsplines[block], u[0], u[1], u[2],
+                                  &psi(block,0), &grad(block,0,0), &hess(block,0,0),
+                                  psi.extent(1));
+    }
+    /** evaluate psi, grad and hess */
+    inline void evaluate_vgh_pfor(const pos_type &p)
+    {
+      auto u = Lattice.toUnit(p);
+      #pragma omp for nowait
+      for (int i = 0; i < nBlocks; ++i)
+        compute_engine.evaluate_vgh(&einsplines[i], u[0], u[1], u[2],
+                                    &psi(i,0), &grad(i,0,0), &hess(i,0,0),
+                                     psi.extent(1));
     }
     ...
+  }
   </pre>
   </td>
   </tr>
   </table>
 
-
+***
 
 ## Jastrow kernel
 
