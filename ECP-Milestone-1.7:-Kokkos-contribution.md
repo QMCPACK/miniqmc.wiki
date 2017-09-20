@@ -318,13 +318,14 @@ Two evaluate function are called in the miniApp: `evaluate_v` and `evaluate_vgh`
 ```
 While it would be possible to implement a templated operator, we simply opted to provide two copies, one taking a `team_v_serial_t` and one for `team_v_parallel_t`. 
 
-That said, evaluate_v is called in the second main loop of the main function, which with some further data structure changes would allow to exploit an additional level of parallelism. This strategy was not attempted yet, and remains to be done in future work.
+That said, evaluate_v is called in the second main loop of the main function to compute the NLPP energy, which with some further data structure changes would allow to exploit an additional level of parallelism. This strategy was not attempted yet, and remains to be done in future work.
 
 
 ### Jastrow Kernel
 
 The points discussed for the spline kernel apply equally for the Jastrow Kernels. Due to the limited amount of parallel work exposed in the original miniApp implementations, only a single team is launched though, and thus only vector parallelism is exploited. Furthermore, the utilization of the TinyVector and similar classes, requires the addition of `KOKKOS_INLINE_FUNCTION` in a significant amount of places for these helper objects. As discussed for the `evaluate_v` spline function above, it would be possible to exploit another level of parallelism in the main function, but this was not attempted for this time limited study. 
 
+# Initial Performance Evaluation
 
 # **Acknowledgements**
 This research was supported by the Exascale Computing Project (ECP), Project Number: 17-SC-20-SC, a collaborative effort of two DOE organizations—the Office of Science and the National Nuclear Security Administration responsible for the planning and preparation of a capable exascale ecosystem including software, applications, hardware, advanced system engineering, and early testbed platforms to support the nation’s exascale computing imperative.
