@@ -17,62 +17,762 @@ Each Monte Carlo step requires the evaluation of single particle orbitals (SPOs)
 The Kokkos implementation of the spline kernel requires modifications to the data structures and expression of parallelism in the mini-app. 
 
 ### Data structures
-The spline kernel evaluates the wavefunction, its gradient (a 3D vector containing the first derivative with respect to particle positions) and its hessian (a 3D tensor containing the second derivative with respect to particle positions). We convert several data structures related to these into _Views_ which is the Kokkos abstraction for multidimensional arrays with template parameters controlling in which memory space (host or device) the data resides and which data layout is imposed.
-***  
+The spline kernel evaluates the wavefunction, its gradient (a 3D vector containing the first derivative with respect to particle positions) and its hessian (a 3D tensor containing the second derivative with respect to particle positions). We convert several data structures related to these into _Views_ which is the Kokkos abstraction for multidimensional arrays with template parameters controlling in which memory space (host or device) the data resides and which data layout is imposed.    
 
-In _src/einspline/multi_bspline_create.cpp_ (renamed _src/einspline/multi_bspline_create.c_):  
-<table border="0">
-<tr>
-<td>
+***    
 
-```c++
-void set_multi_UBspline_3d_s_d(multi_UBspline_3d_s *spline, int num, double *data)
-{
-  ...
-  double *spline_tmp = malloc(sizeof(double) * Nx * Ny * Nz); 
-  ...
-}
-```
+Replace _inline_ with _KOKKOS\_INLINE\_FUNCTION_ and add _KOKKOS\_INLINE\_FUNCTION_ to constructors and destructors 
+in _src/Lattice/CrystalLattice.h_, _src/OhmmsPETE/Tensor.h_, _src/OhmmsPETE/TensorOps.h_, _src/OhmmsPETE/TinyVector.h_,
+_src/OhmmsPETE/TinyVectorOps.h_.  
 
-</td>
-<td>
+***
+
+In _src/spline2/MultiBspline.hpp_:
+  <table>
+  <tr>
+  <td>
 
 ```c++
-void set_multi_UBspline_3d_s_d(multi_UBspline_3d_s *spline, int num, double *data)
-{
-  ...
-  double *spline_tmp = (double*) malloc(sizeof(double) * Nx * Ny * Nz);
-  ...
-}
+  //Master header file to define MultiBspline
+  //
+  #ifndef QMCPLUSPLUS_MULTIEINSPLINE_COMMON_HPP
+  #define QMCPLUSPLUS_MULTIEINSPLINE_COMMON_HPP
+  //
+  #include <iostream>
+  #include <spline2/MultiBsplineData.hpp>
+  #include <stdlib.h>
+  // 
+  //
+  //
+  //
+  //
+  //
+  template <typename T> struct MultiBspline
+  {
+    //
+    // define the einsplie object type
+    using spliner_type = typename bspline_traits<T, 3>::SplineType;
+    //
+    MultiBspline() {}
+    //MultiBspline(const MultiBspline &in) = delete;
+    MultiBspline &operator=(const MultiBspline &in) = delete;
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+      void evaluate_v(const spliner_type *restrict spline_m, T x, T y, T z, 
+                      T *restrict vals, size_t num_splines) const;
+    //
+    //
+      void evaluate_vgl(const spliner_type *restrict spline_m, T x, T y, T z, 
+                        T *restrict vals, T *restrict grads, T *restrict lapl, 
+                        size_t num_splines) const;
+    //  
+    //
+      void evaluate_vgh(const spliner_type *restrict spline_m, T x, T y, T z, 
+                        T *restrict vals, T *restrict grads, T *restrict hess, 
+                        size_t num_splines) const;
+  };
+  //
+  template <typename T>
+  //
+  inline void MultiBspline<T>::evaluate_v(const spliner_type *restrict spline_m,
+                                          T x, T y, T z, T *restrict vals,
+                                          size_t num_splines) const;
+                                          //
+  {
+    x -= spline_m->x_grid.start;
+    y -= spline_m->y_grid.start;
+    z -= spline_m->z_grid.start;
+    T tx, ty, tz;
+    int ix, iy, iz;
+    //
+    //
+    SplineBound<T>::get(x * spline_m->x_grid.delta_inv, tx, ix,
+                        spline_m->x_grid.num - 1);
+    SplineBound<T>::get(y * spline_m->y_grid.delta_inv, ty, iy,
+                        spline_m->y_grid.num - 1);
+    SplineBound<T>::get(z * spline_m->z_grid.delta_inv, tz, iz,
+                        spline_m->z_grid.num - 1);
+    T a[4], b[4], c[4];
+    //
+    MultiBsplineData<T>::compute_prefactors(a, tx);
+    MultiBsplineData<T>::compute_prefactors(b, ty);
+    MultiBsplineData<T>::compute_prefactors(c, tz);
+    //
+    const intptr_t xs = spline_m->x_stride;
+    const intptr_t ys = spline_m->y_stride;
+    const intptr_t zs = spline_m->z_stride;
+    //
+    CONSTEXPR T zero(0);
+    ASSUME_ALIGNED(vals);
+    std::fill(vals, vals + num_splines, zero);
+  //
+  //
+  //  
+    for (size_t i = 0; i < 4; i++)
+      for (size_t j = 0; j < 4; j++)
+      {
+        const T pre00 = a[i] * b[j];
+        const T *restrict coefs =
+            spline_m->coefs + ((ix + i) * xs + (iy + j) * ys + iz * zs);
+        ASSUME_ALIGNED(coefs);
+        //#pragma omp simd
+        for (size_t n = 0; n < num_splines; n++)
+          vals[n] +=
+              pre00 * (c[0] * coefs[n] + c[1] * coefs[n + zs] +
+                       c[2] * coefs[n + 2 * zs] + c[3] * coefs[n + 3 * zs]);
+        //
+     }
+  }
+  template <typename T>
+  inline void
+  MultiBspline<T>::evaluate_vgl(const spliner_type *restrict spline_m,
+                                T x, T y, T z, T *restrict vals,
+                                T *restrict grads, T *restrict lapl,
+                                size_t num_splines) const
+  {
+    x -= spline_m->x_grid.start;
+    y -= spline_m->y_grid.start;
+    z -= spline_m->z_grid.start;
+    T tx, ty, tz;
+    int ix, iy, iz;
+    SplineBound<T>::get(x * spline_m->x_grid.delta_inv, tx, ix,
+                        spline_m->x_grid.num - 1);
+    SplineBound<T>::get(y * spline_m->y_grid.delta_inv, ty, iy,
+                        spline_m->y_grid.num - 1);
+    SplineBound<T>::get(z * spline_m->z_grid.delta_inv, tz, iz,
+                        spline_m->z_grid.num - 1);
+    //
+    T a[4], b[4], c[4], da[4], db[4], dc[4], d2a[4], d2b[4], d2c[4];
+    //
+    MultiBsplineData<T>::compute_prefactors(a, da, d2a, tx);
+    MultiBsplineData<T>::compute_prefactors(b, db, d2b, ty);
+    MultiBsplineData<T>::compute_prefactors(c, dc, d2c, tz);
+    //
+    const intptr_t xs = spline_m->x_stride;
+    const intptr_t ys = spline_m->y_stride;
+    const intptr_t zs = spline_m->z_stride;
+    //
+    const size_t out_offset = spline_m->num_splines;
+    //
+    ASSUME_ALIGNED(vals);
+    T *restrict gx = grads;
+    ASSUME_ALIGNED(gx);
+    T *restrict gy = grads + out_offset;
+    ASSUME_ALIGNED(gy);
+    T *restrict gz = grads + 2 * out_offset;
+    ASSUME_ALIGNED(gz);
+    T *restrict lx = lapl;
+    ASSUME_ALIGNED(lx);
+    T *restrict ly = lapl + out_offset;
+    ASSUME_ALIGNED(ly);
+    T *restrict lz = lapl + 2 * out_offset;
+    ASSUME_ALIGNED(lz);
+    //
+    std::fill(vals, vals + num_splines, T());
+    std::fill(gx, gx + num_splines, T());
+    std::fill(gy, gy + num_splines, T());
+    std::fill(gz, gz + num_splines, T());
+    std::fill(lx, lx + num_splines, T());
+    std::fill(ly, ly + num_splines, T());
+    std::fill(lz, lz + num_splines, T());
+    //
+    for (int i = 0; i < 4; i++)
+      for (int j = 0; j < 4; j++)
+      {
+        //
+        const T pre20 = d2a[i] * b[j];
+        const T pre10 = da[i] * b[j];
+        const T pre00 = a[i] * b[j];
+        const T pre11 = da[i] * db[j];
+        const T pre01 = a[i] * db[j];
+        const T pre02 = a[i] * d2b[j];
+        //
+        const T *restrict coefs =
+            spline_m->coefs + ((ix + i) * xs + (iy + j) * ys + iz * zs);
+        ASSUME_ALIGNED(coefs);
+        const T *restrict coefszs = coefs + zs;
+        ASSUME_ALIGNED(coefszs);
+        const T *restrict coefs2zs = coefs + 2 * zs;
+        ASSUME_ALIGNED(coefs2zs);
+        const T *restrict coefs3zs = coefs + 3 * zs;
+        ASSUME_ALIGNED(coefs3zs);
+        //
+  #pragma noprefetch
+  #pragma omp simd
+        for (int n = 0; n < num_splines; n++)
+        {
+          const T coefsv    = coefs[n];
+          const T coefsvzs  = coefszs[n];
+          const T coefsv2zs = coefs2zs[n];
+          const T coefsv3zs = coefs3zs[n];
+          //
+          T sum0 = c[0] * coefsv + c[1] * coefsvzs + c[2] * coefsv2zs +
+                   c[3] * coefsv3zs;
+          T sum1 = dc[0] * coefsv + dc[1] * coefsvzs + dc[2] * coefsv2zs +
+                   dc[3] * coefsv3zs;
+          T sum2 = d2c[0] * coefsv + d2c[1] * coefsvzs + d2c[2] * coefsv2zs +
+                   d2c[3] * coefsv3zs;
+          gx[n] += pre10 * sum0;
+          gy[n] += pre01 * sum0;
+          gz[n] += pre00 * sum1;
+          lx[n] += pre20 * sum0;
+          ly[n] += pre02 * sum0;
+          lz[n] += pre00 * sum2;
+          vals[n] += pre00 * sum0;
+        }
+      }
+    //
+    const T dxInv = spline_m->x_grid.delta_inv;
+    const T dyInv = spline_m->y_grid.delta_inv;
+    const T dzInv = spline_m->z_grid.delta_inv;
+    //
+    const T dxInv2 = dxInv * dxInv;
+    const T dyInv2 = dyInv * dyInv;
+    const T dzInv2 = dzInv * dzInv;
+    //
+  #pragma omp simd
+    for (int n = 0; n < num_splines; n++)
+    {
+      gx[n] *= dxInv;
+       gy[n] *= dyInv;
+       gz[n] *= dzInv;
+       lx[n] = lx[n] * dxInv2 + ly[n] * dyInv2 + lz[n] * dzInv2;
+    }
+  }
+  template <typename T>
+  inline void
+  MultiBspline<T>::evaluate_vgh(const spliner_type *restrict spline_m,
+                                T x, T y, T z, T *restrict vals,
+                                T *restrict grads, T *restrict hess,
+                                size_t num_splines) const
+  {
+    int ix, iy, iz;
+    T tx, ty, tz;
+    T a[4], b[4], c[4], da[4], db[4], dc[4], d2a[4], d2b[4], d2c[4];
+  
+    x -= spline_m->x_grid.start;
+    y -= spline_m->y_grid.start;
+    z -= spline_m->z_grid.start;
+    SplineBound<T>::get(x * spline_m->x_grid.delta_inv, tx, ix,
+                        spline_m->x_grid.num - 1);
+    SplineBound<T>::get(y * spline_m->y_grid.delta_inv, ty, iy,
+                        spline_m->y_grid.num - 1);
+    SplineBound<T>::get(z * spline_m->z_grid.delta_inv, tz, iz,
+                        spline_m->z_grid.num - 1);
+    //
+    MultiBsplineData<T>::compute_prefactors(a, da, d2a, tx);
+    MultiBsplineData<T>::compute_prefactors(b, db, d2b, ty);
+    MultiBsplineData<T>::compute_prefactors(c, dc, d2c, tz);
+    //
+    //
+    std::fill(vals, vals + num_splines, T());
+    std::fill(gx, gx + num_splines, T());
+    std::fill(gy, gy + num_splines, T());
+    std::fill(gz, gz + num_splines, T());
+    std::fill(hxx, hxx + num_splines, T());
+    std::fill(hxy, hxy + num_splines, T());
+    std::fill(hxz, hxz + num_splines, T());
+    std::fill(hyy, hyy + num_splines, T());
+    std::fill(hyz, hyz + num_splines, T());
+    std::fill(hzz, hzz + num_splines, T());
+    //
+    //
+    for (int i = 0; i < 4; i++)
+      for (int j = 0; j < 4; j++)
+      {
+        const T *restrict coefs =
+            spline_m->coefs + ((ix + i) * xs + (iy + j) * ys + iz * zs);
+        ASSUME_ALIGNED(coefs);
+        const T *restrict coefszs = coefs + zs;
+        ASSUME_ALIGNED(coefszs);
+        const T *restrict coefs2zs = coefs + 2 * zs;
+        ASSUME_ALIGNED(coefs2zs);
+        const T *restrict coefs3zs = coefs + 3 * zs;
+        ASSUME_ALIGNED(coefs3zs);
+    //
+        const T pre20 = d2a[i] * b[j];
+        const T pre10 = da[i] * b[j];
+        const T pre00 = a[i] * b[j];
+        const T pre11 = da[i] * db[j];
+        const T pre01 = a[i] * db[j];
+        const T pre02 = a[i] * d2b[j];
+      //
+        const int iSplitPoint = num_splines;
+        #pragma omp simd
+        for (int n = 0; n < iSplitPoint; n++)
+        {
+          T coefsv    = coefs[n];
+          T coefsvzs  = coefszs[n];
+          T coefsv2zs = coefs2zs[n];
+          T coefsv3zs = coefs3zs[n];
+          T sum0 = c[0] * coefsv + c[1] * coefsvzs + c[2] * coefsv2zs +
+                   c[3] * coefsv3zs;
+          T sum1 = dc[0] * coefsv + dc[1] * coefsvzs + dc[2] * coefsv2zs +
+                   dc[3] * coefsv3zs;
+          T sum2 = d2c[0] * coefsv + d2c[1] * coefsvzs + d2c[2] * coefsv2zs +
+                   d2c[3] * coefsv3zs;
+          hxx[n] += pre20 * sum0;
+          hxy[n] += pre11 * sum0;
+          hxz[n] += pre10 * sum1;
+          hyy[n] += pre02 * sum0;
+          hyz[n] += pre01 * sum1;
+          hzz[n] += pre00 * sum2;
+          gx[n] += pre10 * sum0;
+          gy[n] += pre01 * sum0;
+          gz[n] += pre00 * sum1;
+          vals[n] += pre00 * sum0;
+        }
+      }
+  \\
+    #pragma omp simd
+    for (int n = 0; n < num_splines; n++)
+    {
+      gx[n] *= dxInv;
+      gy[n] *= dyInv;
+      gz[n] *= dzInv;
+      hxx[n] *= dxx;
+      hyy[n] *= dyy;
+      hzz[n] *= dzz;
+      hxy[n] *= dxy;
+      hxz[n] *= dxz;
+      hyz[n] *= dyz;
+    }
+  }
 ```
+  </td>
+  <td>
 
-</td>
-</tr>
-</table>
-***  
+```c++
+  //Master header file to define MultiBspline
+  //
+  #ifndef QMCPLUSPLUS_MULTIEINSPLINE_COMMON_HPP
+  #define QMCPLUSPLUS_MULTIEINSPLINE_COMMON_HPP
+  //
+  #include <iostream>
+  #include <spline2/MultiBsplineData.hpp>
+  #include <stdlib.h>
+  //
+  #ifdef __CUDA_ARCH__
+  #undef ASSUME_ALIGNED
+  #define ASSUME_ALIGNED(x)
+  #endif
+  //
+  template <typename T> struct MultiBspline
+  {
+    typedef Kokkos::TeamPolicy<>::member_type team_t;
+    // define the einsplie object type
+    using spliner_type = typename bspline_traits<T, 3>::SplineType;
+    //
+    MultiBspline() {}
+    //MultiBspline(const MultiBspline &in) = delete;
+    MultiBspline &operator=(const MultiBspline &in) = delete;
+    //
+    T A44[16];
+    T dA44[16];
+    T d2A44[16];
+    //T d3A44[16];
+    //
+    void copy_A44() {
+      for(int i=0; i<16; i++) {
+        A44[i] = MultiBsplineData<T>::A44[i];
+        dA44[i] = MultiBsplineData<T>::dA44[i];
+        d2A44[i] = MultiBsplineData<T>::d2A44[i];
+        //d3A44[i] = MultiBsplineData<T>::d3A44[i];
+      }
+    }
+  //
+    KOKKOS_INLINE_FUNCTION void compute_prefactors(T a[4], T tx) const
+    {
+      a[0] = ((A44[0] * tx + A44[1]) * tx + A44[2]) * tx + A44[3];
+      a[1] = ((A44[4] * tx + A44[5]) * tx + A44[6]) * tx + A44[7];
+      a[2] = ((A44[8] * tx + A44[9]) * tx + A44[10]) * tx + A44[11];
+      a[3] = ((A44[12] * tx + A44[13]) * tx + A44[14]) * tx + A44[15];
+    }
+  //
+    KOKKOS_INLINE_FUNCTION void compute_prefactors(T a[4], T da[4], T d2a[4], T tx) const
+    {
+      a[0]   = ((A44[0] * tx + A44[1]) * tx + A44[2]) * tx + A44[3];
+      a[1]   = ((A44[4] * tx + A44[5]) * tx + A44[6]) * tx + A44[7];
+      a[2]   = ((A44[8] * tx + A44[9]) * tx + A44[10]) * tx + A44[11];
+      a[3]   = ((A44[12] * tx + A44[13]) * tx + A44[14]) * tx + A44[15];
+      da[0]  = ((dA44[0] * tx + dA44[1]) * tx + dA44[2]) * tx + dA44[3];
+      da[1]  = ((dA44[4] * tx + dA44[5]) * tx + dA44[6]) * tx + dA44[7];
+      da[2]  = ((dA44[8] * tx + dA44[9]) * tx + dA44[10]) * tx + dA44[11];
+      da[3]  = ((dA44[12] * tx + dA44[13]) * tx + dA44[14]) * tx + dA44[15];
+      d2a[0] = ((d2A44[0] * tx + d2A44[1]) * tx + d2A44[2]) * tx + d2A44[3];
+      d2a[1] = ((d2A44[4] * tx + d2A44[5]) * tx + d2A44[6]) * tx + d2A44[7];
+      d2a[2] = ((d2A44[8] * tx + d2A44[9]) * tx + d2A44[10]) * tx + d2A44[11];
+      d2a[3] = ((d2A44[12] * tx + d2A44[13]) * tx + d2A44[14]) * tx + d2A44[15];
+    }
+  //
+  #define MYMAX(a,b) (a<b?b:a)
+  #define MYMIN(a,b) (a>b?b:a)
+   KOKKOS_INLINE_FUNCTION void get(T x, T &dx, int &ind, int ng) const
+   {
+     T ipart;
+     dx  = std::modf(x, &ipart);
+     ind = MYMIN(MYMAX(int(0), static_cast<int>(ipart)), ng);
+   }
+  #undef MYMAX
+  #undef MYMIN
+    //
+    KOKKOS_INLINE_FUNCTION
+      void evaluate_v(const team_t& team, const spliner_type *restrict spline_m, 
+                      T x, T y, T z, T *restrict vals, size_t num_splines) const;
+    //
+    KOKKOS_INLINE_FUNCTION
+      void evaluate_vgl(const spliner_type *restrict spline_m, T x, T y, T z, 
+                        T *restrict vals, T *restrict grads, T *restrict lapl, 
+                        size_t num_splines) const;
+    //
+    KOKKOS_INLINE_FUNCTION
+      void evaluate_vgh(const team_t& team, const spliner_type *restrict spline_m, 
+                        T x, T y, T z, T *restrict vals, T *restrict grads,
+                        T *restrict hess, size_t num_splines) const;
+  };
+  //
+  template <typename T>
+  KOKKOS_INLINE_FUNCTION
+  void MultiBspline<T>::evaluate_v(const team_t& team, 
+                                   const spliner_type *restrict spline_m,
+                                   T x, T y, T z, T *restrict vals,
+                                   size_t num_splines) const;
+  {
+    x -= spline_m->x_grid.start;
+    y -= spline_m->y_grid.start;
+    z -= spline_m->z_grid.start;
+    T tx, ty, tz;
+    int ix, iy, iz;
+    // Make SplineBound and MultiBsplineData actual members, 
+    // or copy functionality over into MultiBspline
+    get(x * spline_m->x_grid.delta_inv, tx, ix,
+                      spline_m->x_grid.num - 1);
+    get(y * spline_m->y_grid.delta_inv, ty, iy,
+                      spline_m->y_grid.num - 1);
+    get(z * spline_m->z_grid.delta_inv, tz, iz,
+                      spline_m->z_grid.num - 1);
+    T a[4], b[4], c[4];
+    // 
+    compute_prefactors(a, tx);
+    compute_prefactors(b, ty);
+    compute_prefactors(c, tz);
+    //
+    const intptr_t xs = spline_m->x_stride;
+    const intptr_t ys = spline_m->y_stride;
+    const intptr_t zs = spline_m->z_stride;
+    //
+    CONSTEXPR T zero(0);
+    ASSUME_ALIGNED(vals);
+    Kokkos::parallel_for(Kokkos::ThreadVectorRange(team,num_splines), [&](const int& i) {
+      vals[i] = T();
+    });
+  //  
+    for (size_t i = 0; i < 4; i++)
+      for (size_t j = 0; j < 4; j++)
+      {
+        const T pre00 = a[i] * b[j];
+        const T *restrict coefs =
+            spline_m->coefs + ((ix + i) * xs + (iy + j) * ys + iz * zs);
+        ASSUME_ALIGNED(coefs);
+        //#pragma omp simd
+        Kokkos::parallel_for(Kokkos::ThreadVectorRange(team,num_splines), [&](const int& n) {
+          vals[n] +=
+              pre00 * (c[0] * coefs[n] + c[1] * coefs[n + zs] +
+                       c[2] * coefs[n + 2 * zs] + c[3] * coefs[n + 3 * zs]);
+        });
+      }
+  }
+  template <typename T>
+  KOKKOS_INLINE_FUNCTION
+  void MultiBspline<T>::evaluate_vgl(const spliner_type *restrict spline_m,
+                                     T x, T y, T z, T *restrict vals,
+                                     T *restrict grads, T *restrict lapl,
+                                     size_t num_splines) const
+  {
+    /*x -= spline_m->x_grid.start;
+    y -= spline_m->y_grid.start;
+    z -= spline_m->z_grid.start;
+    T tx, ty, tz;
+    int ix, iy, iz;
+    get(x * spline_m->x_grid.delta_inv, tx, ix,
+                      spline_m->x_grid.num - 1);
+    get(y * spline_m->y_grid.delta_inv, ty, iy,
+                      spline_m->y_grid.num - 1);
+    get(z * spline_m->z_grid.delta_inv, tz, iz,
+                      spline_m->z_grid.num - 1);
+    // 
+    T a[4], b[4], c[4], da[4], db[4], dc[4], d2a[4], d2b[4], d2c[4];
+    //
+    MultiBsplineData<T>::compute_prefactors(a, da, d2a, tx);
+    MultiBsplineData<T>::compute_prefactors(b, db, d2b, ty);
+    MultiBsplineData<T>::compute_prefactors(c, dc, d2c, tz);
+    //
+    const intptr_t xs = spline_m->x_stride;
+    const intptr_t ys = spline_m->y_stride;
+    const intptr_t zs = spline_m->z_stride;
+    //
+    const size_t out_offset = spline_m->num_splines;
+    //
+    ASSUME_ALIGNED(vals);
+    T *restrict gx = grads;
+    ASSUME_ALIGNED(gx);
+    T *restrict gy = grads + out_offset;
+    ASSUME_ALIGNED(gy);
+    T *restrict gz = grads + 2 * out_offset;
+    ASSUME_ALIGNED(gz);
+    T *restrict lx = lapl;
+    ASSUME_ALIGNED(lx);
+    T *restrict ly = lapl + out_offset;
+    ASSUME_ALIGNED(ly);
+    T *restrict lz = lapl + 2 * out_offset;
+    ASSUME_ALIGNED(lz);
+    //
+    std::fill(vals, vals + num_splines, T());
+    std::fill(gx, gx + num_splines, T());
+    std::fill(gy, gy + num_splines, T());
+    std::fill(gz, gz + num_splines, T());
+    std::fill(lx, lx + num_splines, T());
+    std::fill(ly, ly + num_splines, T());
+    std::fill(lz, lz + num_splines, T());
+    //
+    for (int i = 0; i < 4; i++)
+      for (int j = 0; j < 4; j++)
+      {
+        //
+        const T pre20 = d2a[i] * b[j];
+        const T pre10 = da[i] * b[j];
+        const T pre00 = a[i] * b[j];
+        const T pre11 = da[i] * db[j];
+        const T pre01 = a[i] * db[j];
+        const T pre02 = a[i] * d2b[j];
+        //
+        const T *restrict coefs =
+            spline_m->coefs + ((ix + i) * xs + (iy + j) * ys + iz * zs);
+        ASSUME_ALIGNED(coefs);
+        const T *restrict coefszs = coefs + zs;
+        ASSUME_ALIGNED(coefszs);
+        const T *restrict coefs2zs = coefs + 2 * zs;
+        ASSUME_ALIGNED(coefs2zs);
+        const T *restrict coefs3zs = coefs + 3 * zs;
+        ASSUME_ALIGNED(coefs3zs);
+        //
+  #pragma noprefetch
+  #pragma omp simd
+        for (int n = 0; n < num_splines; n++)
+        {
+          const T coefsv    = coefs[n];
+          const T coefsvzs  = coefszs[n];
+          const T coefsv2zs = coefs2zs[n];
+          const T coefsv3zs = coefs3zs[n];
+          //
+          T sum0 = c[0] * coefsv + c[1] * coefsvzs + c[2] * coefsv2zs +
+                   c[3] * coefsv3zs;
+          T sum1 = dc[0] * coefsv + dc[1] * coefsvzs + dc[2] * coefsv2zs +
+                   dc[3] * coefsv3zs;
+          T sum2 = d2c[0] * coefsv + d2c[1] * coefsvzs + d2c[2] * coefsv2zs +
+                   d2c[3] * coefsv3zs;
+          gx[n] += pre10 * sum0;
+          gy[n] += pre01 * sum0;
+          gz[n] += pre00 * sum1;
+          lx[n] += pre20 * sum0;
+          ly[n] += pre02 * sum0;
+          lz[n] += pre00 * sum2;
+          vals[n] += pre00 * sum0;
+        }
+      }
+    //
+    const T dxInv = spline_m->x_grid.delta_inv;
+    const T dyInv = spline_m->y_grid.delta_inv;
+    const T dzInv = spline_m->z_grid.delta_inv;
+    //
+    const T dxInv2 = dxInv * dxInv;
+    const T dyInv2 = dyInv * dyInv;
+    const T dzInv2 = dzInv * dzInv;
+    //
+  #pragma omp simd
+    for (int n = 0; n < num_splines; n++)
+    {
+      gx[n] *= dxInv;
+       gy[n] *= dyInv;
+       gz[n] *= dzInv;
+       lx[n] = lx[n] * dxInv2 + ly[n] * dyInv2 + lz[n] * dzInv2;
+    }*/
+  }
+  template <typename T>
+  KOKKOS_INLINE_FUNCTION
+  void MultiBspline<T>::evaluate_vgh(const team_t& team, const spliner_type *restrict spline_m,
+                                T x, T y, T z, T *restrict vals,
+                                T *restrict grads, T *restrict hess,
+                                size_t num_splines) const
+  {
+    int ix, iy, iz;
+    T tx, ty, tz;
+    T a[4], b[4], c[4], da[4], db[4], dc[4], d2a[4], d2b[4], d2c[4];
+  
+    x -= spline_m->x_grid.start;
+    y -= spline_m->y_grid.start;
+    z -= spline_m->z_grid.start;
+    get(x * spline_m->x_grid.delta_inv, tx, ix,
+                      spline_m->x_grid.num - 1);
+    get(y * spline_m->y_grid.delta_inv, ty, iy,
+                      spline_m->y_grid.num - 1);
+    get(z * spline_m->z_grid.delta_inv, tz, iz,
+                      spline_m->z_grid.num - 1);
+    // 
+    compute_prefactors(a, da, d2a, tx);
+    compute_prefactors(b, db, d2b, ty);
+    compute_prefactors(c, dc, d2c, tz);
+    // 
+    //
+  Kokkos::parallel_for(Kokkos::ThreadVectorRange(team,num_splines), [&](const int& i) {
+      vals[i] = T();
+      gx[i] = T();
+      gy[i] = T();
+      gz[i] = T();
+      hxx[i] = T();
+      hxy[i] = T();
+      hxz[i] = T();
+      hyy[i] = T();
+      hyz[i] = T();
+      hzz[i] = T();
+    });
+    for (int i = 0; i < 4; i++)
+      for (int j = 0; j < 4; j++)
+      {
+        const T *restrict coefs =
+            spline_m->coefs + ((ix + i) * xs + (iy + j) * ys + iz * zs);
+        ASSUME_ALIGNED(coefs);
+        const T *restrict coefszs = coefs + zs;
+        ASSUME_ALIGNED(coefszs);
+        const T *restrict coefs2zs = coefs + 2 * zs;
+        ASSUME_ALIGNED(coefs2zs);
+        const T *restrict coefs3zs = coefs + 3 * zs;
+        ASSUME_ALIGNED(coefs3zs);
+    //
+        const T pre20 = d2a[i] * b[j];
+        const T pre10 = da[i] * b[j];
+        const T pre00 = a[i] * b[j];
+        const T pre11 = da[i] * db[j];
+        const T pre01 = a[i] * db[j];
+        const T pre02 = a[i] * d2b[j];
+      //
+      //
+      //
+        Kokkos::parallel_for(Kokkos::ThreadVectorRange(team,num_splines), [&](const int& n) {
+      //
+          T coefsv    = coefs[n];
+          T coefsvzs  = coefszs[n];
+          T coefsv2zs = coefs2zs[n];
+          T coefsv3zs = coefs3zs[n];
+          T sum0 = c[0] * coefsv + c[1] * coefsvzs + c[2] * coefsv2zs +
+                   c[3] * coefsv3zs;
+          T sum1 = dc[0] * coefsv + dc[1] * coefsvzs + dc[2] * coefsv2zs +
+                   dc[3] * coefsv3zs;
+          T sum2 = d2c[0] * coefsv + d2c[1] * coefsvzs + d2c[2] * coefsv2zs +
+                   d2c[3] * coefsv3zs;
+          hxx[n] += pre20 * sum0;
+          hxy[n] += pre11 * sum0;
+          hxz[n] += pre10 * sum1;
+          hyy[n] += pre02 * sum0;
+          hyz[n] += pre01 * sum1;
+          hzz[n] += pre00 * sum2;
+          gx[n] += pre10 * sum0;
+          gy[n] += pre01 * sum0;
+          gz[n] += pre00 * sum1;
+          vals[n] += pre00 * sum0;
+        });
+      }
+  \\
+  \\
+    Kokkos::parallel_for(Kokkos::ThreadVectorRange(team,num_splines), [&](const int& n) {
+      \\
+      gx[n] *= dxInv;
+      gy[n] *= dyInv;
+      gz[n] *= dzInv;
+      hxx[n] *= dxx;
+      hyy[n] *= dyy;
+      hzz[n] *= dzz;
+      hxy[n] *= dxy;
+      hxz[n] *= dxz;
+      hyz[n] *= dyz;
+    });
+  }
+```
+  </td>
+  </tr>
+  </table>   
 
-
+***      
 
 In _src/einspline/multi_bspline_structs.h_:  
 - Add Kokkos header file  
   ```c++
-  ...
+  //
   #include <Kokkos_Core.hpp>
-  ...
+  //
   ```  
 - Create Kokkos views
-  <table border="0">
+  <table>
   <tr>
   <td>
-  
+
   ```c++
   typedef struct
   {
-    
+    //
+    //
     spline_code spcode;
     type_code tcode;
     double *restrict coefs;
-    
     intptr_t x_stride, y_stride, z_stride;
     Ugrid x_grid, y_grid, z_grid;
     BCtype_d xBC, yBC, zBC;
@@ -80,7 +780,6 @@ In _src/einspline/multi_bspline_structs.h_:
     size_t coefs_size;
   } multi_UBspline_3d_d;
   ```
-
   </td>
   <td>
 
@@ -108,28 +807,28 @@ In _src/einspline/multi_bspline_structs.h_:
 
 In _src/spline2/bspline_allocator.cpp_:  
 - Remove functions.  
-  <table border="0">
+  <table>
   <tr>
   <td>
 
   ```c++
   extern "C" {    
-  
+  //
   void set_multi_UBspline_3d_d(multi_UBspline_3d_d *spline, int spline_num, double *data);
   void set_multi_UBspline_3d_s(multi_UBspline_3d_s *spline, int spline_num, float *data);
-
+  //
   multi_UBspline_3d_s *einspline_create_multi_UBspline_3d_s(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid, 
                                                             BCtype_s xBC, BCtype_s yBC, BCtype_s zBC, 
                                                             int num_splines);
-
+  //
   UBspline_3d_s *einspline_create_UBspline_3d_s(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid, 
                                                 BCtype_s xBC, BCtype_s yBC, BCtype_s zBC, 
                                                 float *data);
-
+  //
   multi_UBspline_3d_d *einspline_create_multi_UBspline_3d_d(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid, 
                                                             BCtype_d xBC, BCtype_d yBC, BCtype_d zBC, 
                                                             int num_splines);
-
+  //
   UBspline_3d_d *einspline_create_UBspline_3d_d(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid, 
                                                 BCtype_d xBC, BCtype_d yBC, BCtype_d zBC, 
                                                 double *data);
@@ -141,25 +840,25 @@ In _src/spline2/bspline_allocator.cpp_:
 
   ```c++
   extern "C" {
-
+  //    
   void set_multi_UBspline_3d_d(multi_UBspline_3d_d *spline, int spline_num, double *data);
   void set_multi_UBspline_3d_s(multi_UBspline_3d_s *spline, int spline_num, float *data);
-  
-
-
-
-
-
-
-
-
-  
-
-  
-  
-  
-  
-  
+  //  
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //  
+  //
+  //  
+  //  
+  //  
+  //  
+  //  
   }
   ```
   
@@ -168,16 +867,16 @@ In _src/spline2/bspline_allocator.cpp_:
   </table>   
 
 - Changes in deallocation.  
-  <table border="0">
+  <table>
   <tr>
   <td>
 
   ```c++
   void Allocator::set(double *indata, multi_UBspline_3d_s *spline, int i)
   {
-    ...
+    //
     einspline_free(singleS->coefs);
-    ...
+    //
   }
   ```
   
@@ -187,34 +886,35 @@ In _src/spline2/bspline_allocator.cpp_:
   ```c++
   void Allocator::set(double *indata, multi_UBspline_3d_s *spline, int i)
   {
-    ...
+    //
     einspline_free((void*)singleS->coefs);
-    ...
+    //
   }
   ```
   
   </td>
   </tr>
-  </table>
+  </table>    
+
 ***     
 
 In _src/spline2/bspline_allocator.hpp_:  
   - Delete Kokkos view by setting it to an empty view and relying on reference counting of views.  
-    <table border="0">
+    <table>
     <tr>
     <td>
 
     ```c++
     class Allocator
     {
-      ...
+      //
       template <typename SplineType> void destroy(SplineType *spline)
       {
-        
+        //
         einspline_free(spline->coefs);
         free(spline);
       }
-      ...
+      //
     }
     ```
 
@@ -224,20 +924,21 @@ In _src/spline2/bspline_allocator.hpp_:
     ```c++
     class Allocator
     {
-      ...
+      //
       template <typename SplineType> void destroy(SplineType *spline)
       {
         // Delete View by setting it to an empty view and rely on reference counting of views.
         spline->coefs_view = typename SplineType::coefs_view_t();
         free(spline);
       }
-      ...
+      //
     }
     ```
     
     </td>
     </tr>
-    </table> 
+    </table>   
+
 ***   
 
 In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocator.c_):  
@@ -248,7 +949,7 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
 - Remove _inline_ specifier for all _einspline_alloc_ and _einspline_free_.
 
 - Modify multi_Bspline creation:  
-  <table border="0">
+  <table>
   <tr>
   <td>
   
@@ -260,10 +961,10 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   {
      // Create new spline
      multi_UBspline_3d_s *restrict spline = malloc(sizeof(multi_UBspline_3d_s));
-     ...
+     //
   }
-  ...
-  
+  //
+  //
   multi_UBspline_3d_d *
   einspline_create_multi_UBspline_3d_d(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid,
                                        BCtype_d xBC, BCtype_d yBC, BCtype_d zBC,
@@ -271,11 +972,11 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   {
     // Create new spline
     multi_UBspline_3d_d *restrict spline = malloc(sizeof(multi_UBspline_3d_d));
-    ...
+    //
   }
-  ...  
+  //  
   ```  
-  
+
   </td>
   <td>
 
@@ -287,20 +988,20 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   {
     // Create new spline
     multi_UBspline_3d_s *restrict spline = (multi_UBspline_3d_s *)malloc(sizeof(multi_UBspline_3d_s));
-    ...
+    //
   }
-  ...
-  
+  //
+  //
   multi_UBspline_3d_d *
   einspline_create_multi_UBspline_3d_d(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid,
                                        BCtype_d xBC, BCtype_d yBC, BCtype_d zBC,
                                        int num_splines)
   {
-     // Create new spline
-     multi_UBspline_3d_d *restrict spline = new multi_UBspline_3d_d;
-  ...
+    // Create new spline
+    multi_UBspline_3d_d *restrict spline = new multi_UBspline_3d_d;
+    //
   }
-  ...
+  //
   ```
   
   </td>
@@ -308,28 +1009,28 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   </table>
 
 - Create Kokkos view  
-  <table border="0">
+  <table>
   <tr>
   <td>
 
   ```c++
-
-  
+  //
+  //
   spline->coefs_size = (size_t)Nx * spline->x_stride;
-  
-  
+  //
+  //
   spline->coefs = (double *)einspline_alloc(sizeof(double) * spline->coefs_size, QMC_CLINE);    
-  
-  
-  
-  
-  
-  
-  
-
-  
-  
-  
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
+  //
   ```  
   
   </td>
@@ -358,7 +1059,7 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   </table> 
 
 - Modify Bspline creation  
-  <table border="0">
+  <table>
   <tr>
   <td>
 
@@ -370,10 +1071,10 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   {
     // Create new spline
     UBspline_3d_d *restrict spline = malloc(sizeof(UBspline_3d_d));
-    ...
+    //
   }
-  ...
-
+  //
+  //
   UBspline_3d_s *einspline_create_UBspline_3d_s(Ugrid x_grid, Ugrid y_grid,
                                                 Ugrid z_grid, BCtype_s xBC,
                                                 BCtype_s yBC, BCtype_s zBC,
@@ -381,9 +1082,9 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   {
     // Create new spline
     UBspline_3d_s *spline = malloc(sizeof(UBspline_3d_s));
-    ...
+    //
   }
-  ...  
+  //  
   ```  
   
   </td>
@@ -397,10 +1098,10 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   {
     // Create new spline
     UBspline_3d_d *restrict spline = (UBspline_3d_d *)malloc(sizeof(UBspline_3d_d));
-    ...
+    //
   }
-  ...
-
+  //
+  //
   UBspline_3d_s *einspline_create_UBspline_3d_s(Ugrid x_grid, Ugrid y_grid,
                                                 Ugrid z_grid, BCtype_s xBC,
                                                 BCtype_s yBC, BCtype_s zBC,
@@ -408,9 +1109,9 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   {
     // Create new spline
     UBspline_3d_s *spline = (UBspline_3d_s *)malloc(sizeof(UBspline_3d_s));
-    ...
+    //
   }
-  ...
+  //
   ```
   
   </td>
@@ -420,33 +1121,33 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
 
 In _src/spline2/einspline_allocator.h_:  
 - Add multi_Bspline and Bspline functions  
-  <table border="0">
+  <table>
   <tr>
   <td>
 
   ```c++
   extern "C" {
     #endif
-    
+    //
     void *einspline_alloc(size_t size, size_t alignment);
-    
+    //
     void einspline_free(void *ptr); 
-    
-    
-
-
-
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     #ifdef __cplusplus
   }  
   ```  
@@ -456,39 +1157,40 @@ In _src/spline2/einspline_allocator.h_:
   
   ```c++
   extern "C" {
-    
-     
+    //   
+    //
     void *einspline_alloc(size_t size, size_t alignment);
-    
+    //
     void einspline_free(void *ptr);
-
+    //
     multi_UBspline_3d_s *einspline_create_multi_UBspline_3d_s(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid, 
                                                               BCtype_s xBC, BCtype_s yBC, BCtype_s zBC, 
                                                               int num_splines);
-    
+    //
     multi_UBspline_3d_d *einspline_create_multi_UBspline_3d_d(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid, 
                                                               BCtype_d xBC, BCtype_d yBC, BCtype_d zBC, 
                                                               int num_splines);
-    
+    //
     UBspline_3d_s *einspline_create_UBspline_3d_s(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid, 
                                                   BCtype_s xBC, BCtype_s yBC, BCtype_s zBC, 
                                                   float *data);
-    
+    //
     UBspline_3d_d *einspline_create_UBspline_3d_d(Ugrid x_grid, Ugrid y_grid, Ugrid z_grid, 
                                                   BCtype_d xBC, BCtype_d yBC, BCtype_d zBC, 
                                                   double *data);
-    
+    //
   }
   ```
   
   </td>
   </tr>
-  </table>
+  </table>    
+
 ***  
 
 In _src/spline2/einspline_spo.hpp_:  
 - Modify data structures
-  <table border="0">
+  <table>
   <tr>
   <td>
 
@@ -499,9 +1201,9 @@ In _src/spline2/einspline_spo.hpp_:
     struct EvaluateVTag {};
     typedef Kokkos::TeamPolicy<EvaluateVGHTag> policy_vgh_t;
     typedef Kokkos::TeamPolicy<EvaluateVTag> policy_v_t;
-    
+    //
     typedef typename Kokkos::TeamPolicy<>::member_type team_t;
-    
+    //
     // using spline_type=MultiBspline<T>;
     // define the einspline data object type
     using spline_type = typename bspline_traits<T, 3>::SplineType;
@@ -509,37 +1211,37 @@ In _src/spline2/einspline_spo.hpp_:
     using vContainer_type = aligned_vector<T>;
     using gContainer_type = VectorSoaContainer<T, 3>;
     using hContainer_type = VectorSoaContainer<T, 6>;
-    ...
+    //
     // mark instance as copy
     bool is_copy;
-     
+    // 
     aligned_vector<spline_type *> einsplines;
     aligned_vector<vContainer_type *> psi;
     aligned_vector<gContainer_type *> grad;
     aligned_vector<hContainer_type *> hess;
-    ...
-    
-    
-    
-    
-    
-    
-     
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     // using spline_type=MultiBspline<T>;
     using pos_type        = TinyVector<T, 3>;
     using vContainer_type = aligned_vector<T>;
-    ...
-    
+    //
+    //
     lattice_type Lattice;
-    
-    
-    
-    
-    
-    
-    
+    //
+    //
+    //
+    //
+    //
+    //
+    //
     aligned_vector<spline_type *> einsplines;
-    ...
+    //
     // default constructor
     einspline_spo()
         : nBlocks(0), nSplines(0), firstBlock(0), lastBlock(0), Owner(false)
@@ -549,7 +1251,7 @@ In _src/spline2/einspline_spo.hpp_:
     einspline_spo(const einspline_spo &in) = delete;
     // disable copy operator
     einspline_spo &operator=(const einspline_spo &in) = delete;
-    ...
+    //
     einspline_spo(einspline_spo &in, int ncrews, int crewID)
         : Owner(false), Lattice(in.Lattice)
     {
@@ -564,7 +1266,7 @@ In _src/spline2/einspline_spo.hpp_:
         einsplines[i] = in.einsplines[t];
       resize();
     }
-    ...
+    //
     einspline_spo(einspline_spo_ref<T,compute_engine_type> &in, int ncrews, int crewID)
          : Owner(false), Lattice(in.Lattice), is_copy(false)
     {
@@ -579,11 +1281,11 @@ In _src/spline2/einspline_spo.hpp_:
       einsplines[i] = in.einsplines[t];
       resize();
     }
-    ...
+    //
     // destructors
     ~einspline_spo()
     {
-      
+    //  
       if (psi.size()) clean();
       if (Owner)
         for (int i = 0; i < nBlocks; ++i)
@@ -598,6 +1300,11 @@ In _src/spline2/einspline_spo.hpp_:
         delete grad[i];
         delete hess[i];
       }
+      //
+      //
+      //
+      //
+      //
     }
     // resize the containers
     void resize()
@@ -647,61 +1354,62 @@ In _src/spline2/einspline_spo.hpp_:
         }
         resize();
       }
-     ...
+     //
     }
-    ```
+  }
+  ```
     
     </td>
     <td>
     
-    ```c++
+  ```c++
   struct einspline_spo
   {
     struct EvaluateVGHTag {};
     struct EvaluateVTag {};
     typedef Kokkos::TeamPolicy<EvaluateVGHTag> policy_vgh_t;
     typedef Kokkos::TeamPolicy<EvaluateVTag> policy_v_t;
-    
+    //
     typedef typename Kokkos::TeamPolicy<>::member_type team_t;
-    
+    //
     // using spline_type=MultiBspline<T>;
     // define the einspline data object type
     using spline_type = typename bspline_traits<T, 3>::SplineType;
     using pos_type        = TinyVector<T, 3>;
-    using vContainer_type = Kokkos::View<T**>;
-    using gContainer_type = Kokkos::View<T***,Kokkos::LayoutRight>;
-    using hContainer_type = Kokkos::View<T***,Kokkos::LayoutRight>;
-    ...
+    using vContainer_type = Kokkos::View<T*>;
+    using gContainer_type = Kokkos::View<T*[3],Kokkos::LayoutLeft>;
+    using hContainer_type = Kokkos::View<T*[6],Kokkos::LayoutLeft>;
+    //
     // mark instance as copy
     bool is_copy;
-     
+    // 
     Kokkos::View<spline_type *> einsplines;
-    vContainer_type psi;
-    gContainer_type grad;
-    hContainer_type hess;
-    ...
+    Kokkos::View<vContainer_type*> psi;
+    Kokkos::View<gContainer_type*> grad;
+    Kokkos::View<hContainer_type*> hess;
+    //
     struct EvaluateVTag {};
     struct EvaluateVGHTag {};
     typedef Kokkos::TeamPolicy<EvaluateVTag> policy_v_t;
     typedef Kokkos::TeamPolicy<EvaluateVGHTag> policy_vgh_t;
-    
+    //
     typedef typename Kokkos::TeamPolicy<>::member_type team_t;
-    
+    //
     // using spline_type=MultiBspline<T>;
     using pos_type        = TinyVector<T, 3>;
     using vContainer_type = aligned_vector<T>;
-    ...
-    
+    //
+    //
     lattice_type Lattice;
-    
+    //
     // Needed to be stored in class since we use it as the functor
     pos_type pos;
-    
+    //
     // mark instance as copy
     bool is_copy;
-     
+    //
     aligned_vector<spline_type *> einsplines;
-    ...
+    //
     // default constructor
     einspline_spo()
         : nBlocks(0), nSplines(0), firstBlock(0), lastBlock(0), Owner(false), is_copy(false)
@@ -711,7 +1419,7 @@ In _src/spline2/einspline_spo.hpp_:
     // einspline_spo(const einspline_spo &in) = delete;
     // disable copy operator
     einspline_spo &operator=(const einspline_spo &in) = delete;
-    ...
+    //
     einspline_spo(einspline_spo &in, int ncrews, int crewID)
         : Owner(false), Lattice(in.Lattice)
     {
@@ -726,7 +1434,7 @@ In _src/spline2/einspline_spo.hpp_:
         einsplines[i] = in.einsplines[t];
       resize();
     }
-    ...
+    //
     einspline_spo(einspline_spo_ref<T,compute_engine_type> &in, int ncrews, int crewID)
          : Owner(false), Lattice(in.Lattice), is_copy(false)
     {
@@ -741,43 +1449,48 @@ In _src/spline2/einspline_spo.hpp_:
       einsplines[i] = in.einsplines[t];
       resize();
     }
-    ...
+    //
     // destructors
     ~einspline_spo()
     {
       if(! is_copy) {
       if (psi.extent(0)) clean();
       einsplines = Kokkos::View<spline_type *>() ;
-      
+      //
       }
     }
     void clean()
-    
-    
-    
+    //
+    //
+    //
     {
-      psi = vContainer_type()  ;
-      grad = gContainer_type()  ;
-      hess = hContainer_type() ;
-      
+      for(int i=0; i<psi.extent(0); i++) {
+        psi(i) = vContainer_type();
+        grad(i) = gContainer_type();
+        hess(i) = hContainer_type();
+      }
+      psi = Kokkos::View<vContainer_type*>()  ;
+      grad = Kokkos::View<gContainer_type*>()  ;
+      hess = Kokkos::View<hContainer_type*>() ;      
+      //
     }
     // resize the containers
     void resize()
     {
-      if (nBlocks > psi.size())
+      if (nBlocks > psi.extent(0))
       {
         clean();
-        
-        
-        
-        
-        
-        
-        
-        psi = vContainer_type("Psi",nBlocks,nSplinesPerBlock) ;
-        grad = gContainer_type("Grad",nBlocks,3,nSplinesPerBlock) ;
-        hess = hContainer_type("Hess",nBlocks,6,nSplinesPerBlock);
+        psi = Kokkos::View<vContainer_type*>("Psi",nBlocks) ;
+        grad = Kokkos::View<gContainer_type*>("Grad",nBlocks) ;
+        hess = Kokkos::View<hContainer_type*>("Hess",nBlocks);
+        for(int i=0; i<psi.extent(0); i++) {
+          new (&psi(i)) vContainer_type("Psi_i",nSplinesPerBlock);
+          new (&grad(i)) gContainer_type("Grad_i",nSplinesPerBlock);
+          new (&hess(i)) hContainer_type("Hess_i",nSplinesPerBlock);
+        }
       }
+      //
+      //      
     }
     // fix for general num_splines
     void set(int nx, int ny, int nz, int num_splines, int nblocks,
@@ -809,41 +1522,44 @@ In _src/spline2/einspline_spo.hpp_:
       }
       resize();
     }
-    ...
+    //
   }
   ```
-
   </td>
   </tr>
-  </table>
+  </table>   
+
 ***  
 
 
 ### Parallel execution
 In _src/QMCWaveFunctions/einspline_spo.hpp_:
 - Add _Kokkos::parallel_for_ to _evaluate_v_, _evaluate_vgl_ and tidy up data structures in _evaluate_v_, _evaluate_vgh_, _evaluate_vgl_
-  <table border="0">
+  <table>
   <tr>
   <td>
 
   ```c++
   struct einspline_spo
   {
-    ...
+    //
     /** evaluate psi */
     inline void evaluate_v(const pos_type &p)
     {
+      //
       auto u = Lattice.toUnit(p);
       for (int i = 0; i < nBlocks; ++i)
         compute_engine.evaluate_v(einsplines[i], u[0], u[1], u[2], psi[i]->data(), psi[i]->size());
-        
-        
-        
-        
-        
-        
-        
-        
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
     }
     /** evaluate psi */
     inline void evaluate_v_pfor(const pos_type &p)
@@ -872,23 +1588,24 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
                                     psi[i]->data(), grad[i]->data(), hess[i]->data(),
                                     psi[i]->size());
     }    
-    ...
+    //
     /** evaluate psi, grad and hess */
     inline void evaluate_vgh(const pos_type &p)
     {
       auto u = Lattice.toUnit(p);
-      <br>
+      //
+      //
       for (int i = 0; i < nBlocks; ++i)
         einsplines[i]->evaluate_vgh(u, *psi[i], *grad[i], *hess[i]);
-      
-      
-      
-      
-      
-      
-      
-      
-      
+        //     
+        //
+        //
+        //      
+        //
+        //
+        //
+        //
+        //
     }
     /** evaluate psi, grad and hess */
     inline void evaluate_vgh_pfor(const pos_type &p)
@@ -900,7 +1617,7 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
                                     psi[i]->data(), grad[i]->data(), hess[i]->data(),
                                     psi[i]->size());
     }
-    ...
+    //
   }
   ```  
   
@@ -910,21 +1627,24 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
   ```c++
   struct einspline_spo
   {
-    ...
+    //
     /** evaluate psi */
     inline void evaluate_v(const pos_type &p)
     {
       pos = p;
       is_copy = true;
-      Kokkos::parallel_for(policy_v_t(nBlocks,1),*this);
+      compute_engine.copy_A44();
+      Kokkos::parallel_for("EinsplineSPO::evalute_v",policy_v_t(nBlocks,1,32),*this);
       is_copy = false;
     }
     KOKKOS_INLINE_FUNCTION
     void operator() (const EvaluateVTag&, const team_t& team ) const {
       int block = team.league_rank();
+      // Need KOKKOS_INLINE_FUNCTION on Tensor, TinyVector, etc.
       auto u = Lattice.toUnit(pos);
-      compute_engine.evaluate_v(&einsplines[block], u[0], u[1], u[2],
-                                &psi(block,0), psi.extent(1));
+      //
+      compute_engine.evaluate_v(team,&einsplines[block], u[0], u[1], u[2],
+                                psi(block).data(), psi(block).extent(0));
     }
     /** evaluate psi */
     inline void evaluate_v_pfor(const pos_type &p)
@@ -940,8 +1660,8 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
       auto u = Lattice.toUnit(p);
       for (int i = 0; i < nBlocks; ++i)
         compute_engine.evaluate_vgl(&einsplines[i], u[0], u[1], u[2],
-                                    &psi(i,0), &grad(i,0,0), &hess(i,0,0),
-                                    psi.extent(1));
+                                    psi(i).data(), grad(i).data(), hess(i).data(),
+                                    psi(i).extent(0));
     }
     /** evaluate psi, grad and lap */
     inline void evaluate_vgl_pfor(const pos_type &p)
@@ -950,26 +1670,27 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
       #pragma omp for nowait
       for (int i = 0; i < nBlocks; ++i)
         compute_engine.evaluate_vgl(&einsplines[i], u[0], u[1], u[2],
-                                    &psi(i,0), &grad(i,0,0), &hess(i,0,0),
-                                     psi.extent(1));
+                                    psi(i).data(), grad(i).data(), hess(i).data(),
+                                    psi(i).extent(0));
     }    
-    ...    
+    //    
     /** evaluate psi, grad and hess */
     inline void evaluate_vgh(const pos_type &p)
     {
       pos = p;
       is_copy = true;
-      Kokkos::parallel_for(policy_vgh_t(nBlocks,1),*this);
+      compute_engine.copy_A44();
+      Kokkos::parallel_for("EinsplineSPO::evalute_vgh",policy_vgh_t(nBlocks,1,32),*this);
       is_copy = false;
     }
-    <br>
+    //
     KOKKOS_INLINE_FUNCTION
     void operator() (const EvaluateVGHTag&, const team_t& team ) const {
       int block = team.league_rank();
       auto u = Lattice.toUnit(pos);
-      compute_engine.evaluate_vgh(&einsplines[block], u[0], u[1], u[2],
-                                  &psi(block,0), &grad(block,0,0), &hess(block,0,0),
-                                  psi.extent(1));
+      compute_engine.evaluate_vgh(team,&einsplines[block], u[0], u[1], u[2],
+                                  psi(block).data(), grad(block).data(), hess(block).data(),
+                                  psi(block).extent(0));
     }
     /** evaluate psi, grad and hess */
     inline void evaluate_vgh_pfor(const pos_type &p)
@@ -978,10 +1699,10 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
       #pragma omp for nowait
       for (int i = 0; i < nBlocks; ++i)
         compute_engine.evaluate_vgh(&einsplines[i], u[0], u[1], u[2],
-                                    &psi(i,0), &grad(i,0,0), &hess(i,0,0),
-                                     psi.extent(1));
+                                    psi(i).data(), grad(i).data(), hess(i).data(),
+                                    psi(i).extent(0));
     }
-    ...
+    //
   }
   ```
   
@@ -1016,4 +1737,4 @@ We assess our Kokkos implementation of the spline and Jastrow kernels on the fol
 
 
 # **Acknowledgements**
-This research was supported by the Exascale Computing Project (ECP), Project Number: 17-SC-20-SC, a collaborative effort of two DOE organizations --the Office of Science and the National Nuclear Security Administration-- responsible for the planning and preparation of a capable exascale ecosystem including software, applications, hardware, advanced system engineering, and early testbed platforms to support the nation’s exascale computing imperative.
+This research was supported by the Exascale Computing Project (ECP), Project Number: 17-SC-20-SC, a collaborative effort of two DOE organizations—the Office of Science and the National Nuclear Security Administration responsible for the planning and preparation of a capable exascale ecosystem including software, applications, hardware, advanced system engineering, and early testbed platforms to support the nation’s exascale computing imperative.
