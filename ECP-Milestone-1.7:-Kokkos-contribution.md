@@ -295,7 +295,35 @@ Furthermore, the team handle needs to be passed on for utilization of nested par
 ```
 In this first pass through, we did not use Kokkos _Views_ all the way down to the lowest level. The previous strategy of extracting the pointers from the `aligned_vector` class was kept in place. 
 
+Two evaluate function are called in the miniApp: `evaluate_v` and `evaluate_vgh`. The former requires a significantly lower amount of work, and is not profitable to internally parallelize for small problem sizes. Thus we add a runtime option based on a threshold, to whether execute it serially or in parlallel. This requires the addition of a number of typedefs, for defining different policy and member types. 
+```c++
+  struct EvaluateVTag {};
+  typedef Kokkos::TeamPolicy<Kokkos::Serial,EvaluateVTag> policy_v_serial_t;
+  typedef Kokkos::TeamPolicy<EvaluateVTag> policy_v_parallel_t;
 
+  typedef typename policy_v_serial_t::member_type team_v_serial_t;
+  typedef typename policy_v_parallel_t::member_type team_v_parallel_t;
+
+  inline void evaluate_v(const pos_type &p)
+  {
+    pos = p;
+    is_copy = true;
+    compute_engine.copy_A44();
+    if(nSplines > nSplinesSerialThreshold_V)
+      Kokkos::parallel_for("EinsplineSPO::evalute_v_parallel",policy_v_parallel_t(nBlocks,1,32),*this);
+    else
+      Kokkos::parallel_for("EinsplineSPO::evalute_v_serial",policy_v_serial_t(nBlocks,1,32),*this);
+    is_copy = false;
+  }
+```
+While it would be possible to implement a templated operator, we simply opted to provide two copies, one taking a `team_v_serial_t` and one for `team_v_parallel_t`. 
+
+That said, evaluate_v is called in the second main loop of the main function, which with some further data structure changes would allow to exploit an additional level of parallelism. This strategy was not attempted yet, and remains to be done in future work.
+
+
+### Jastrow Kernel
+
+The points discussed for the spline kernel apply equally for the Jastrow Kernels. Due to the limited amount of parallel work exposed in the original miniApp implementations, only a single team is launched though, and thus only vector parallelism is exploited. Furthermore, the utilization of the TinyVector and similar classes, requires the addition of `KOKKOS_INLINE_FUNCTION` in a significant amount of places for these helper objects. As discussed for the `evaluate_v` spline function above, it would be possible to exploit another level of parallelism in the main function, but this was not attempted for this time limited study. 
 
 
 # **Acknowledgements**
