@@ -11,9 +11,48 @@ Desired improvements and extensions to improve the objective (1-3) and subjectiv
 In this initial assessment we concentrate on objective (1,3,4) with only a partial performance evaluation. Objective 5 is at this stage not a specific issue, since only production level compilers and tools are required for using Kokkos. A particular goal of this first porting approach to Kokkos is to leave the code structure of QMCPACK intact, and provide a minimally invasive implementation. As a consequence some possible optimization strategies, such as kernels which work on multiple walkers at the same time were not attempted. If this allows ultimately for satisfying performance, the approach would minimize the effort necessary to adopt Kokkos in QMCPACK. The work corresponds to the second stage porting effort outlined in the Sandia Technical Report INSERT REPORT LINK HERE for an initial portable version. 
 
 # **Implementation**
-We port the spline and Jastrow kernels to the Kokkos C++ programming model in order to achieve portability on multiple architectures.
 
-For the overall parallelization strategy a new capability in Kokkos called partitioning was utilized. It allows splitting of resources owned by the process over multiple master threads. For the Kokkos OpenMP backend this capability is implemented using OpenMP nested parallel execution. The outer level is utilized for walkers, while the inner levels are doing the parallelization for kernels acting on the data of each individual walker. Currently this approach is only available for the OpenMP backend, we expect it to be ready for CUDA in mid 2018. The fallback for CUDA compilation is to use a single walker per process, but launching multiple processes per GPU using the NVIDIA MPS server. The drawback of this approach is that otherwise shared data such as the spline arrays are duplicated in each process, similar to MPI only parallelization in the current QMCPACK production application. 
+## Build System 
+
+Integrating Kokkos into the existing CMake build system is straight forward. Kokkos supports inclusion of its own CMake files into existing projects. 
+
+In the top level CMakeLists.txt we add: 
+```
+######################################################
+#KOKKOS Interaction
+######################################################
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+SET( KOKKOS_PATH "/home/crtrott/Kokkos/kokkos" )
+add_subdirectory( ${KOKKOS_PATH} ${qmcpack_BINARY_DIR}/kokkos )
+include_directories(${Kokkos_INCLUDE_DIRS_RET})
+LINK_LIBRARIES(kokkos)
+```
+
+We also need to remove QMCPACKs internal settings for architecture flags, which 
+ * didn't work on all platforms in the first place
+ * are now provided through Kokkos' CMake logic.
+
+The net effect is a reduction of complexity of the build system. 
+To provide architecture setting simply use the Kokkos options such as:
+```
+-DKOKKOS_HOST_ARCH=Power8
+-DKOKKOS_GPU_ARCH=Pascal60
+```
+
+Currently for CUDA we require UVM as the memory space, which allows us to leave memory staging to the GPU memory to the driver runtime system. To configure on the Summit like testbeds use:
+```
+cmake -DKOKKOS_ENABLE_CUDA=true -DKOKKOS_ENABLE_OPENMP=false -DKOKKOS_ENABLE_CUDA_UVM=true -DCMAKE_CXX_COMPILER=${KOKKOS_PATH}/bin/nvcc_wrapper -DKOKKOS_GPU_ARCH=Pascal60 -DKOKKOS_HOST_ARCH=Power8 ../
+```
+
+On KNL use:
+```
+cmake -DKOKKOS_ENABLE_OPENMP=true -DCMAKE_CXX_COMPILER=icpc -DKOKKOS_HOST_ARCH=KNL ../
+```
+
+## Walker Parallelization Strategy
+
+For the walker parallelization strategy a new capability in Kokkos called partitioning was utilized. It allows splitting of resources owned by the process over multiple master threads. For the Kokkos OpenMP backend this capability is implemented using OpenMP nested parallel execution. The outer level is utilized for walkers, while the inner levels are doing the parallelization for kernels acting on the data of each individual walker. Currently this approach is only available for the OpenMP backend, we expect it to be ready for CUDA in mid 2018. The fallback for CUDA compilation is to use a single walker per process, but launching multiple processes per GPU using the NVIDIA MPS server. The drawback of this approach is that otherwise shared data such as the spline arrays are duplicated in each process, similar to MPI only parallelization in the current QMCPACK production application. 
 
 The code change to achieve the partitioning is to take the openMP parallel section in main() and change it into a C++11 lambda which is provided to the partition_master function of Kokkos:
 
@@ -55,8 +94,57 @@ Each Monte Carlo step requires the evaluation of single particle orbitals (SPOs)
 The Kokkos implementation of the spline kernel requires modifications to the data structures and expression of parallelism in the mini-app. 
 
 ### Data structures
-The spline kernel evaluates the wavefunction, its gradient (a 3D vector containing the first derivative with respect to particle positions) and its hessian (a 3D tensor containing the second derivative with respect to particle positions). We convert several data structures related to these into _Views_ which is the Kokkos abstraction for multidimensional arrays with template parameters controlling in which memory space (host or device) the data resides and which data layout is imposed.    
+The spline kernel evaluates the wavefunction, its gradient (a 3D vector containing the first derivative with respect to particle positions) and its hessian (a 3D tensor containing the second derivative with respect to particle positions). We convert several data structures related to these into _Views_ which is the Kokkos abstraction for multidimensional arrays with template parameters controlling in which memory space (host or device) the data resides and which data layout is imposed. Generally all _aligned_vector_ objects which are accesses inside of _parallel_for_ regions need to be replaced. The same is true for the _VectorSoaContainer_ which is replaced with a 2D _View_. Note that the Layout of the 2D _View_ is fixed to correspond with the legacy data layout for interoperability purposes during incremental Kokkos adoption. 
 
+For example in _einspline_spo.hpp_ we replace:
+```c++
+  using vContainer_type = aligned_vector<T>;
+  using gContainer_type = VectorSoaContainer<T, 3>;
+  using hContainer_type = VectorSoaContainer<T, 6>;
+```
+with
+```c++
+  using vContainer_type = Kokkos::View<T*>;
+  using gContainer_type = Kokkos::View<T*[3],Kokkos::LayoutLeft>;
+  using hContainer_type = Kokkos::View<T*[6],Kokkos::LayoutLeft>;
+```
+
+Furthermore the spline class utilizes vectors of vectors for the _psi_ _grad_ and _hess_ members, which are now replaced with _Views_ of _Views_. 
+```c++
+// Old
+  aligned_vector<vContainer_type *> psi;
+  aligned_vector<gContainer_type *> grad;
+  aligned_vector<hContainer_type *> hess;
+
+// New
+  Kokkos::View<vContainer_type*> psi;
+  Kokkos::View<gContainer_type*> grad;
+  Kokkos::View<hContainer_type*> hess;
+```
+This necessitates a particular way of allocation though using a `placement new` strategy:
+```c++
+// Old
+ psi.resize(nBlocks);
+ grad.resize(nBlocks);
+ hess.resize(nBlocks);
+ #pragma omp parallel for
+ for (int i = 0; i < nBlocks; ++i)
+ {
+   psi[i]  = new vContainer_type(nSplinesPerBlock);
+   grad[i] = new gContainer_type(nSplinesPerBlock);
+   hess[i] = new hContainer_type(nSplinesPerBlock);
+ }
+// New
+ psi = Kokkos::View<vContainer_type*>("Psi",nBlocks) ;
+ grad = Kokkos::View<gContainer_type*>("Grad",nBlocks) ;
+ hess = Kokkos::View<hContainer_type*>("Hess",nBlocks);
+ for(int i=0; i<psi.extent(0); i++) {
+   new (&psi(i)) vContainer_type("Psi_i",nSplinesPerBlock);
+   new (&grad(i)) gContainer_type("Grad_i",nSplinesPerBlock);
+   new (&hess(i)) hContainer_type("Hess_i",nSplinesPerBlock);
+ }
+
+```
 ***    
 
 Replace _inline_ with _KOKKOS\_INLINE\_FUNCTION_ and add _KOKKOS\_INLINE\_FUNCTION_ to constructors and destructors 
