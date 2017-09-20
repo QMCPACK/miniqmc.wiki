@@ -145,6 +145,35 @@ This necessitates a particular way of allocation though using a `placement new` 
  }
 
 ```
+
+For the actual bspline struct we add an additional _View_ member, but keep the old data handles available for interoperability purposes during an incremental Kokkos adoption. This again necessitates fixing the layout to the legacy layout, which in this case is not an issue since it is already optimal for the chosen parallelization strategy, which explicitly exploits vectorization on all architectures. 
+
+```c++
+// Old
+typedef struct
+{
+  ...
+  double *restrict coefs;
+  ...
+} multi_UBspline_3d_d;
+
+
+// New
+typedef struct
+{
+  ...
+  typedef Kokkos::View<double****, Kokkos::LayoutRight> coefs_view_t;
+  coefs_view_t coefs_view;
+  double *restrict coefs;
+  ...
+} multi_UBspline_3d_d;
+```
+To allocate the splines we allocate the _View_ first and then extract the raw data pointer:
+```c++
+  spline->coefs_view = multi_UBspline_3d_d::coefs_view_t("Multi_UBspline_3d_d",Nx,Ny,Nz,N);
+  spline->coefs = spline->coefs_view.data();
+```
+
 ***    
 
 Replace _inline_ with _KOKKOS\_INLINE\_FUNCTION_ and add _KOKKOS\_INLINE\_FUNCTION_ to constructors and destructors 
