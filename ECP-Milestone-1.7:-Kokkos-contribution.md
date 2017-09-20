@@ -8,10 +8,47 @@ In this report we develop and port two QMCPACK kernels of the miniqmc miniapp (s
 
 Desired improvements and extensions to improve the objective (1-3) and subjective (4,5) measures will be identified and communicated with the Kokkos team.
 
-In this initial assessment we concentrate on objective (1,3,4) with only a partial performance evaluation. Objective 5 is at this stage not a specific issue, since only production level compilers and tools are required for using Kokkos. A particular goal of this first porting approach to Kokkos is to leave the code structure of QMCPACK intact, and provide a minimally invasive implementation. As a consequence some possible optimization strategies, such as kernels which work on multiple walkers at the same time were not attempted. If this allows ultimately for satisfying performance, the approach would minimize the effort necessary to adopt Kokkos in QMCPACK. The work corresponds to the second stage porting effort outlined in the Sandia Technical Report 
+In this initial assessment we concentrate on objective (1,3,4) with only a partial performance evaluation. Objective 5 is at this stage not a specific issue, since only production level compilers and tools are required for using Kokkos. A particular goal of this first porting approach to Kokkos is to leave the code structure of QMCPACK intact, and provide a minimally invasive implementation. As a consequence some possible optimization strategies, such as kernels which work on multiple walkers at the same time were not attempted. If this allows ultimately for satisfying performance, the approach would minimize the effort necessary to adopt Kokkos in QMCPACK. The work corresponds to the second stage porting effort outlined in the Sandia Technical Report INSERT REPORT LINK HERE for an initial portable version. 
 
 # **Implementation**
 We port the spline and Jastrow kernels to the Kokkos C++ programming model in order to achieve portability on multiple architectures.
+
+For the overall parallelization strategy a new capability in Kokkos called partitioning was utilized. It allows splitting of resources owned by the process over multiple master threads. For the Kokkos OpenMP backend this capability is implemented using OpenMP nested parallel execution. The outer level is utilized for walkers, while the inner levels are doing the parallelization for kernels acting on the data of each individual walker. Currently this approach is only available for the OpenMP backend, we expect it to be ready for CUDA in mid 2018. The fallback for CUDA compilation is to use a single walker per process, but launching multiple processes per GPU using the NVIDIA MPS server. The drawback of this approach is that otherwise shared data such as the spline arrays are duplicated in each process, similar to MPI only parallelization in the current QMCPACK production application. 
+
+The code change to achieve the partitioning is to take the openMP parallel section in main() and change it into a C++11 lambda which is provided to the partition_master function of Kokkos:
+
+```c++
+// Old code
+int main () {
+  ...
+  #pragma omp parallel 
+  {
+     // Walker Code Body 
+  }
+  ...
+}
+
+// New code
+int main () {
+  ...
+  auto main_function = [&] (int partition_id, int num_partitions) {
+     // Walker Code Body 
+  }
+
+  Kokkos::partition_master(main_function,num_threads/ncrews,ncrews);
+}
+```
+Due to the above mentioned limitations in Kokkos the current partition_master call is implemented as: 
+```c++
+#if defined(KOKKOS_ENABLE_OPENMP) && !defined(KOKKOS_ENABLE_CUDA)
+  int num_threads = Kokkos::OpenMP::thread_pool_size();
+  printf("Partitioning\n");
+  Kokkos::OpenMP::partition_master(main_function,num_threads/ncrews,ncrews);
+#else
+  main_function(0,1);
+#endif
+
+```
 
 ## Spline kernel
 Each Monte Carlo step requires the evaluation of single particle orbitals (SPOs). The miniqmc miniapp uses a 3D tricubic B-spline based orbital representation for the evaluation of the SPOs. The 3D tricubic B-spline basis is a highly efficient representation for SPOs requiring only 64 elements at any given point in space. 
