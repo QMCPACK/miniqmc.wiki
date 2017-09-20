@@ -79,7 +79,8 @@ In _src/einspline/multi_bspline_structs.h_:
     int num_splines;
     size_t coefs_size;
   } multi_UBspline_3d_d;
-  ```  
+  ```
+
   </td>
   <td>
 
@@ -98,11 +99,12 @@ In _src/einspline/multi_bspline_structs.h_:
     size_t coefs_size;
   } multi_UBspline_3d_d;
   ```
+  
   </td>
   </tr>
   </table> 
 
-***   
+***     
 
 In _src/spline2/bspline_allocator.cpp_:  
 - Remove functions.  
@@ -133,6 +135,7 @@ In _src/spline2/bspline_allocator.cpp_:
                                                 double *data);
   }
   ```  
+  
   </td>
   <td>
 
@@ -159,6 +162,7 @@ In _src/spline2/bspline_allocator.cpp_:
   
   }
   ```
+  
   </td>
   </tr>
   </table>   
@@ -176,6 +180,7 @@ In _src/spline2/bspline_allocator.cpp_:
     ...
   }
   ```
+  
   </td>
   <td>
 
@@ -187,6 +192,7 @@ In _src/spline2/bspline_allocator.cpp_:
     ...
   }
   ```
+  
   </td>
   </tr>
   </table>
@@ -228,6 +234,7 @@ In _src/spline2/bspline_allocator.hpp_:
       ...
     }
     ```
+    
     </td>
     </tr>
     </table> 
@@ -268,6 +275,7 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   }
   ...  
   ```  
+  
   </td>
   <td>
 
@@ -294,6 +302,7 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   }
   ...
   ```
+  
   </td>
   </tr>
   </table>
@@ -322,6 +331,7 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   
   
   ```  
+  
   </td>
   <td>
   
@@ -342,6 +352,7 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
         );
   spline->coefs = spline->coefs_view.data();
   ```
+  
   </td>
   </tr>
   </table> 
@@ -374,6 +385,7 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   }
   ...  
   ```  
+  
   </td>
   <td>
   
@@ -400,6 +412,7 @@ In _src/spline2/einspline_allocator.cpp_ (Renamed _src/spline2/einspline_allocat
   }
   ...
   ```
+  
   </td>
   </tr>
   </table>
@@ -437,6 +450,7 @@ In _src/spline2/einspline_allocator.h_:
     #ifdef __cplusplus
   }  
   ```  
+  
   </td>
   <td>
   
@@ -466,10 +480,11 @@ In _src/spline2/einspline_allocator.h_:
     
   }
   ```
+  
   </td>
   </tr>
   </table>
-*** 
+***  
 
 In _src/spline2/einspline_spo.hpp_:  
 - Modify data structures
@@ -635,6 +650,7 @@ In _src/spline2/einspline_spo.hpp_:
      ...
     }
     ```
+    
     </td>
     <td>
     
@@ -795,9 +811,12 @@ In _src/spline2/einspline_spo.hpp_:
     }
     ...
   }
+  ```
+  
+  </td>
   </tr>
   </table>
-***
+***  
 
 
 ### Parallel execution
@@ -884,6 +903,7 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
     ...
   }
   ```  
+  
   </td>
   <td>
 
@@ -964,10 +984,11 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
     ...
   }
   ```
+  
   </td>
   </tr>
   </table>
-***
+***   
 
 ## Jastrow kernel
 
