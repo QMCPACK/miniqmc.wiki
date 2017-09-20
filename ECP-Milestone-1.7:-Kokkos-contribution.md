@@ -174,6 +174,29 @@ To allocate the splines we allocate the _View_ first and then extract the raw da
   spline->coefs = spline->coefs_view.data();
 ```
 
+Deallocation generally relies on Kokkos' reference counting, and thus simply involves assigning a default constructure _View_:
+```c++
+// Old
+    class Allocator
+    {
+      template <typename SplineType> void destroy(SplineType *spline)
+      {
+        einspline_free(spline->coefs);
+        free(spline);
+      }
+    }
+// New
+    class Allocator
+    {
+      template <typename SplineType> void destroy(SplineType *spline)
+      {
+        // Delete View by setting it to an empty view and rely on reference counting of views.
+        spline->coefs_view = typename SplineType::coefs_view_t();
+        free(spline);
+      }
+    }
+
+```
 ***    
 
 Replace _inline_ with _KOKKOS\_INLINE\_FUNCTION_ and add _KOKKOS\_INLINE\_FUNCTION_ to constructors and destructors 
