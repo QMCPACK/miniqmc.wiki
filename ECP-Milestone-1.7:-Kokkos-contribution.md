@@ -1798,6 +1798,7 @@ In _src/QMCWaveFunctions/einspline_spo.hpp_:
 
 
 ### Data structures
+***
 In _src/Numerics/LinearFit.h_: Add new function _LinearFit_ for _Kokkos::vector_.
 <table>
 <tr>
@@ -1845,7 +1846,7 @@ namespace qmcplusplus
 ```
 </td>
 <td>
-  
+
 ```c++
 //
 //
@@ -1888,6 +1889,112 @@ namespace qmcplusplus
 ```
 </td>
 </tr>
+</table>
+
+***
+
+In _src/QMCWaveFunctions/Jastrow/BsplineFunctor.h_:
+<table>
+<tr>
+<td>
+  
+```c++
+#include <cstdio>
+//
+//  
+ /*!
+  * @file BsplineFunctor.h
+ */
+//
+namespace qmcplusplus
+{
+//
+template <class T> struct BsplineFunctor : public OptimizableFunctorBase
+{
+  typedef real_type value_type;
+  int NumParams;
+  int Dummy;
+  const TinyVector<real_type, 16> A, dA, d2A, d3A;
+  aligned_vector<real_type> SplineCoefs;
+  //
+  // static const real_type A[16], dA[16], d2A[16];
+  real_type DeltaR, DeltaRInv;
+  real_type CuspValue;
+  real_type Y, dY, d2Y;
+  // Stores the derivatives w.r.t. SplineCoefs
+  // of the u, du/dr, and d2u/dr2
+  std::vector<TinyVector<real_type, 3>> SplineDerivs;
+  std::vector<real_type> Parameters;
+  std::vector<std::string> ParameterNames;
+  std::string elementType, pairType;
+  std::string fileName;
+  //
+  int ResetCount;
+  bool notOpt;
+  bool periodic;
+  //
+  //
+  //
+  void evaluateVGL(const int iStart, const int iEnd, 
+                   const T* _distArray,  T* restrict _valArray,
+                   T* restrict _gradArray, T* restrict _laplArray, 
+                   T* restrict distArrayCompressed, int* restrict distIndices ) const;
+};
+//
+//
+}
+```
+</td>
+<td>
+  
+```c++
+#include <cstdio>
+#include <Kokkos_Vector.hpp>
+//  
+ /*!
+  * @file BsplineFunctor.h
+ */
+//
+namespace qmcplusplus
+{
+//
+template <class T> struct BsplineFunctor : public OptimizableFunctorBase
+{
+  typedef real_type value_type;
+  int NumParams;
+  int Dummy;
+  TinyVector<real_type, 16> A, dA, d2A, d3A;
+  Kokkos::vector<real_type> SplineCoefs;
+  //
+  // static const real_type A[16], dA[16], d2A[16];
+  real_type DeltaR, DeltaRInv;
+  real_type CuspValue;
+  real_type Y, dY, d2Y;
+  // Stores the derivatives w.r.t. SplineCoefs
+  // of the u, du/dr, and d2u/dr2
+  Kokkos::vector<TinyVector<real_type, 3>> SplineDerivs;
+  Kokkos::vector<real_type> Parameters;
+  Kokkos::vector<std::string> ParameterNames;
+  std::string elementType, pairType;
+  std::string fileName;
+  //
+  int ResetCount;
+  bool notOpt;
+  bool periodic;
+  //
+  //
+  template <typename TeamType>
+  void evaluateVGL(const TeamType& team, const int iStart, const int iEnd,
+                   const T* _distArray,  T* restrict _valArray,
+                   T* restrict _gradArray, T* restrict _laplArray, 
+                   T* restrict distArrayCompressed, int* restrict distIndices ) const;
+};
+//
+//
+}
+```
+</td>
+</tr>  
 </table>
 
 
