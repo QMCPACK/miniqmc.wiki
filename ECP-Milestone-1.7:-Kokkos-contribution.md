@@ -329,5 +329,54 @@ The points discussed for the spline kernel apply equally for the Jastrow Kernels
 
 # Initial Performance Evaluation
 
+Initial performance evaluations are performed on three Sandia testbed machines:
+
+| Machine | CPU Type | Sockets x Cores x Threads | Memory |
+|:-------:|:--------:|:---------------:|:------:|
+| Shepard | Intel Haswell | 2 x 16 x 2 | 128GB DDR3 |
+| Bowman | Intel KNL | 1 x 68 x 4 | 16GB HBM + 96GB DDR3 |
+| White | IBM Power8 + NVIDIA P100 | 2 x 8 x 8 + 2 x 2 GPUs | 16GB HBM/GPU + 512GB DDR3 |
+
+On Shepard performance tests were done with a single thread per core, using all 32 cores. On Bowman only 64 cores were utilized, with two threads per core. On White tests were run with a single GPU. White's GPUs are connected with NVLink to the IBM host CPUs. 
+
+At this point only the evaluation of the SPO in the diffusion section is reasonably well optimized (einspline_spo::evaluate_vgh). The other functions SPO evaluation and Jastrow functions are ported to Kokkos but no optimization attempts have been done, due to lack of time. 
+
+System sizes ranging from 384 electrons up to 12288 electrons were investigated, which should cover currently common problem sizes all the way to the ExaScale challenge problem. Not all sizes were run with the reference implementation, due to running out of memory, when restricted to a single thread per walker. With the Kokkos version it was possible to run the full range, with using multiple threads per Walker and thus less walkers per node. 
+
+### Kokkos vs. Reference Version
+
+Since the reference version does not provide thread parallelization inside individual walkers the comparison is run with a single thread per walker, as far as possible. On KNL this didn't work for larger problem sizes since the HBM memory is much more size constraint. For the larger problemsize of 6k electrons, 32 threads per walker were used on KNL. 
+
+![Performance miniQMC: Kokkos vs. Reference on Intel Haswell](figures/kokkos/PerformanceHSW.png)
+
+![Performance miniQMC: Kokkos vs. Reference on Intel KNL](figures/kokkos/PerformanceKNL.png)
+
+On CPU and KNL performance is very comparable to the reference version with the exception of the Diffusion Jastrow computation. The cause for that slowdown was not yet investigated. The reasonably well optimized diffusion SPO evaluation is with a few % points of the reference version.
+
+### GPU - Simulating the Effect of Partitioning
+
+Since the `partition_master` master capability is not yet available for the CUDA backend, the attempt was made to mimic the effect using multiple processes. The below plot shows the aggregate sampling rate for multiple concurrent processes sharing a single P100 GPU. The sampling rate is computed as `num_walkers * num_iterations / time`. Since only the SPO evaluation in Diffusion is reasonably optimized, the analysis is restricted to it. 
+
+![Performance miniQMC: GPU - Mimic Partitioning](figures/kokkos/PerformanceMPSP100.png)
+
+### Nested Threading on HSW
+
+Ideally the aggregate sampling rate should be independent of the choice of how many walkers per node vs. how many threads per walker are used, as long as the total amount of threads is constant. This obviously breaks down for small problem sizes, where the amount of parallelism available within each walker is low. That said due to initilization cost it may be profitable to use multiple threads per walker, even if the sampling rate is somewhat lower, since more of the computed MC steps would be computational useful instead of consumed by system equilibration. 
+
+The following plot uses a Figure of Merit (FOM) for the SPO evaluation which is proportional to the achieved flop rate. It is computed as `(num_walkers * num_iterations /time) * num_electrons * num_electrons * 1e-6`.
+
+![Performance miniQMC: Walker Threading on Haswell](figures/kokkos/PerformanceHSWThreading.png)
+
+As can be seen for problem sizes larger than 2k electrons using multiple threads per walker always provides a benefit. Below that it may depend on the number equilibration vs. collection MC steps during a run. 
+
+### Architecture Comparison
+
+Last but not least the following plot shows an architecture comparison, using the optimal choice of threads per walker for each problem size and architecture individually. 
+
+![Performance miniQMC: Architecture Comparison](figures/kokkos/PerformanceArchCompare.png)
+
+At 3k electrons largely equivalent performance is achieved across the three architectures, but while Haswell provides a flat performance profile, GPUs clearly need bigger problem sizes and KNL suffers at the largest problem sizes. 
+The GPU issues should be mitigated by a proper `partition_master` implementation in Kokkos, since it will eliminate a number of restrictions and performance issues caused by using multiple processes per GPU. The KNL performance degradation in particular at 12k electrons, might be caused by running the HBM memory close to its capacity limit, but a more detailed investigation will be necessary.
+
 # **Acknowledgements**
 This research was supported by the Exascale Computing Project (ECP), Project Number: 17-SC-20-SC, a collaborative effort of two DOE organizations—the Office of Science and the National Nuclear Security Administration responsible for the planning and preparation of a capable exascale ecosystem including software, applications, hardware, advanced system engineering, and early testbed platforms to support the nation’s exascale computing imperative.
