@@ -1,0 +1,26 @@
+### Build
+Check out `OMP_offload` branch
+```
+git co OMP_offload
+```
+See build options in miniQMC How-To Guides.
+
+We introduce a new option `ENABLE_OFFLOAD` in the current CMake setting to turn on/off offloading.
+```
+ -DENABLE_OFFLOAD=1  # offload to accelerators like GPU
+ -DENABLE_OFFLOAD=0  # default, offload to CPU host
+```
+Currently, the offload feature is supported on XL and Clang compilers.
+Clang requires `OLCF_CUDA_ROOT` environment variable pointing to the CUDA install folder.
+
+### Run
+Offload feature is currently implemented on `check_spo` miniapp.
+It accepts command line arguments `-g, -w, -a, -f`
+```
+-g adjusts supercell size
+-w number of walkers. Equal to the number of CPU threads if not specified.
+-f avoid transfer back data for checking. Must be used when measuring performance.
+-a tiling (cache blocking) size. Equal to the number of splines if not specified.
+```
+### Benchmark example
+```OMP_NUM_THREADS=10 ./bin/check_spo -g "2 2 2" -f -w 128```
