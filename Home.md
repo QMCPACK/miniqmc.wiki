@@ -42,8 +42,9 @@ CMAKE_CXX_FLAGS     Set the C++ flags.  Note: to prevent default debug/release f
  * Key QMC build options
  
 ```
-QMC_COMPLEX         Build the complex (general twist/k-point) version (1:yes, 0:no)
-QMC_MIXED_PRECISION Build the mixed precision (mixing double/float) version (1:yes, 0:no). 
+QMC_MPI             Build with MPI (default 1:yes, 0:no)
+QMC_COMPLEX         Build the complex (general twist/k-point) version (1:yes, default 0:no)
+QMC_MIXED_PRECISION Build the mixed precision (mixing double/float) version (1:yes, default 0:no). 
                     Use float and double for base and full precision.
 ```
 
