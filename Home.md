@@ -52,10 +52,8 @@ QMC_MIXED_PRECISION Build the mixed precision (mixing double/float) version (1:y
 Executables are created in ./bin folder.
 There are a few of them
 ```
-check_distancetables # checks distance table computation including
-                     # e-e and e-I distances and displacements
-check_wfc            # checks wave function components including
-                     # determinant and Jastrow factors.
+check_determinant    # checks the determinant part of the wavefunction
+check_wfc            # checks Jastrow components of the wave function
 check_spo            # checks single particle orbitals including 3D-cubic splines.
 miniqmc              # runs a fake DMC and report the time spent in each component.
 ```
@@ -97,8 +95,8 @@ ions.  The system miniQMC is based on is nickel oxide (NiO), in which
 nickel and oxygen atoms are arranged in a 3D checkerboard pattern (crystal). 
 A fixed number of immobile atoms (e.g. 16 nickel and 16 oxygen) are set 
 inside a box with periodic boundary conditions along with the physically 
-relevant electrons--18 per nickel and 6 per oxygen as 10 and 2 electrons, 
-respectively, are represented abstractly by effective force fields called 
+relevant electrons--18 per nickel and 6 per oxygen. The remaining 10 and 2 electrons,
+for nickel and oxygen respectively, are represented abstractly by effective force fields called 
 "pseudopotentials".
 
 Each electron in the system is represented explicitly as a point charge 
