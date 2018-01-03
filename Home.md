@@ -224,7 +224,7 @@ al. 1990. An alternate variation is described in K. P. Esler, J.  Kim, D. M.
 Ceperley, and L. Shulenburger: Accelerating Quantum Monte Carlo Simulations of
 Real Materials on GPU Clusters. Computing in Science & Engineering, Vol. 14, No.
 1, Jan/Feb 2012, pp. 40-51 (section "Inverses and Updates"). The reference
-version implemented in miniQMC in `src/QMCWaveFunctions/DeterminantRef.h` uses 
+version implemented by miniQMC in `src/QMCWaveFunctions/DeterminantRef.h` uses 
 the Fahy variant.
 
 Given the following notation:
@@ -234,12 +234,12 @@ Given the following notation:
 - `p`: the index of the row (particle) in Dinv to be udpated
 - `b`: the new vector to update Dinv
 
-we can describe the task of the determinant update kernel as
+we can most basically describe the task of the determinant update kernel as
 1. replacing the `p`'th row of `D` with the vector `b`
 2. inverting the matrix `D` to get `Dinv`
 
-Roughly, the pseudocode steps for computing the inverse update using the Fahy
-formula variant is:
+Roughly, the general pseudocode steps for computing the inverse update using 
+the Fahy formula variant is:
 1. `ratio = Dtil[p,:].b` (vector dot product)
 2. `ratio_inv = 1.0 / ratio` (scalar arithmetic)
 3. `vtemp = Dtil[p,:] * b` (DGEMV)
@@ -247,7 +247,7 @@ formula variant is:
 5. `rcopy = Dinv[p,:]` (vector update)
 6. `Dtil = rcopy X v_temp` (DGER outer product)
 
-For Sherman-Morrison, the steps go as: FIXME complete this with scalar ops
+For Sherman-Morrison, the steps go as:
 1. `delta_b = b - D[p,:]` (vector subtraction)
 2. `delDinv = delta_b * Dinv (DGEMV)`
 3. `ratio_inv = -1 / (1.0 + delDinv[p])` (scalar arithmetic)
