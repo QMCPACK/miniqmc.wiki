@@ -239,7 +239,7 @@ we can most basically describe the task of the determinant update kernel as
 2. inverting the matrix `D` to get `Dinv`
 
 Roughly, the general pseudocode steps for computing the inverse update using 
-the Fahy formula variant is:
+the Fahy formula variant are:
 1. `ratio = Dtil[p,:].b` (vector dot product)
 2. `ratio_inv = 1.0 / ratio` (scalar arithmetic)
 3. `vtemp = Dtil[p,:] * b` (DGEMV)
