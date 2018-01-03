@@ -233,6 +233,10 @@ Given the following notation:
 - `p`: the index of the row (particle) in Dinv to be udpated
 - `b`: the new vector to update Dinv
 
+we can describe the task of the determinant update kernel as
+1. replacing the `p`'th row of `D` with the vector `b`
+2. inverting the matrix `D` to get `Dinv`
+
 Roughly, the pseudocode steps for computing the inverse update using the Fahy
 formula variant is:
 1. `ratio = Dtil[p,:].b` (vector dot product)
@@ -250,6 +254,7 @@ For Sherman-Morrison, the steps go as: FIXME complete this with scalar ops
 5. `temp = Dinv[:,p] * delta_Dinv` (this and following two lines done with DGER)
 6. `temp = temp * -1 / (1 + delta_Dinv[p])`
 7. `result = temp + Dinv`
+
 Be aware, this algorithm returns the updated inverse which is different than the
 inverse transpose that Fahy operates on/returns.
 
