@@ -224,7 +224,8 @@ al. 1990. An alternate variation is described in K. P. Esler, J.  Kim, D. M.
 Ceperley, and L. Shulenburger: Accelerating Quantum Monte Carlo Simulations of
 Real Materials on GPU Clusters. Computing in Science & Engineering, Vol. 14, No.
 1, Jan/Feb 2012, pp. 40-51 (section "Inverses and Updates"). The reference
-version implemented in miniQMC uses the Fahy variant.
+version implemented in miniQMC in `src/QMCWaveFunctions/DeterminantRef.h` uses 
+the Fahy variant.
 
 Given the following notation:
 - `D`: the incoming determinant matrix
