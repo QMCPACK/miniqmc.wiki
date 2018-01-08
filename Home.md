@@ -259,6 +259,17 @@ For Sherman-Morrison, the steps go as:
 Be aware, this algorithm returns the updated inverse which is different than the
 inverse transpose that Fahy operates on/returns.
 
+The determinant matrix is filled with the current values of the single particle orbitals.  Specifically
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;D_{ij}=\phi_i(r_j)"/>
+
+In general, there is one determinant matrix for each spin species, up and down:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;D^\uparrow_{ij}=\phi^{\uparrow}_i(r_j)"/>
+<br>
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;D^\downarrow_{ij}=\phi^{\downarrow}_i(r_j)"/>
+
+
 ### Splines
 
 For every proposed electron move the
@@ -340,13 +351,23 @@ Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;\sigma"/> repre
 (up or down), <img src="https://latex.codecogs.com/svg.latex?\Large&space;I"/> refers to the ionic species 
 (e.g. Ni or O for nickel oxide), <img src="https://latex.codecogs.com/svg.latex?\Large&space;N_\sigma"/> is the 
 number of electrons having a given spin, and <img src="https://latex.codecogs.com/svg.latex?\Large&space;N_I"/> 
-is the number of atoms/ions of species <img src="https://latex.codecogs.com/svg.latex?\Large&space;I"/>. Terms with spin labels exchanged are treated identically (i.e. <img src="https://latex.codecogs.com/svg.latex?\Large&space;u_{\uparrow\uparrow}=u_{\downarrow\downarrow},\,u_{\uparrow\downarrow}=u_{\downarrow\uparrow}"/>).
+is the number of atoms/ions of species <img src="https://latex.codecogs.com/svg.latex?\Large&space;I"/>. Electron positions are denoted <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_{\sigma{i}}"/> and atom/ion positions are denoted <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_{I{k}}"/>. Terms with spin labels exchanged are treated identically (i.e. <img src="https://latex.codecogs.com/svg.latex?\Large&space;u_{\uparrow\uparrow}=u_{\downarrow\downarrow},\,u_{\uparrow\downarrow}=u_{\downarrow\uparrow}"/>).
 
 Each one dimensional function (<img src="https://latex.codecogs.com/svg.latex?\Large&space;u_I(|r|)\,I\in\{ions\}"/>, <img src="https://latex.codecogs.com/svg.latex?\Large&space;u_{\uparrow\uparrow}(|r|),\,u_{\uparrow\downarrow}(|r|)}"/>) is represented with a one dimensional basis of cubic B-splines
 
 <img src="https://latex.codecogs.com/svg.latex?\Large&space;u(|r|)=\sum_{m=0}^Mp_mB^3_m(M|r|/r_c)"/>
 
 Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_c"/> is a cutoff radius and <img src="https://latex.codecogs.com/svg.latex?\Large&space;u(|r|>r_c)=0"/>.
+
+The three-body Jastrow is more complex in form, as it depends on both the electron-ion and electron-electron distances explicitly.  
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;J_3(R)=\sum_{\sigma,\sigma'\in\{\uparrow,\downarrow\}}\sum_{i=0}^{N_\sigma}\sum_{j=0}^{N_{\sigma'}}\sum_{I\in\{ions\}}\sum_{k=0}^{N_I}u_{\sigma,\sigma',I}(|r_{\sigma{i}}-r_{Ik}|,|r_{\sigma'{j}}-r_{Ik}|,|r_{\sigma{i}}-r_{\sigma'j}|)"/>
+
+In both QMCPACK and miniQMC, the three-body correlation function <img src="https://latex.codecogs.com/svg.latex?\Large&space;u_{\sigma,\sigma',I}"/> is represented as a general polynomial in these distances:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;u_{\sigma,\sigma',I}(r_{\sigma{I}},r_{\sigma'I},r_{\sigma\sigma'})=\sum_{\ell=0}^{M_{eI}}\sum_{m=0}^{M_{eI}}\sum_{n=0}^{M_{ee}}\gamma_{\ell{m}n}r_{\sigma{I}}^{\ell}r_{\sigma'I}^{m}r_{\sigma\sigma'}^{n}(r_{\sigma{I}}-r_c/2)^3(r_{\sigma'{I}}-r_c/2)^3"/>
+
+Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;\{\gamma_{\ell{m}n}\}"/> is a set of parameters and <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_c"/> is a cutoff radius. 
 
 ### Distance tables
 
@@ -364,3 +385,19 @@ evaluation, many techniques have been developed for classical molecular dynamics
 codes, and we will evaluate their algorithms where pertinent. However, we note
 that our particle counts are typically much smaller and minimum image convention
 is more important.
+
+Distance tables are basically matrices composed of all pairs of particle distances. 
+The distances are split into two tables, one for electron-electron distances and 
+one for electron-ion distances, as follows:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;d^{ee}_{ij}=|r_i-r_j|"/>
+<br>
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;d^{eI}_{ik}=|r_i-r_k|"/>
+
+Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_i,\,r_j"/> are electron positions and <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_k"/> is an atom/ion position.
+
+As mentioned above, these distances are defined in the minimum image convention.  If <img src="https://latex.codecogs.com/svg.latex?\Large&space;a_0,\,a_1,\,a_2"/> are the simulation cell lattice vectors, then each distance is defined as the shortest of 27 possible "images" (arising from all neighboring cells in periodic boundary conditions):
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;|r_i-r_j|\equiv\min_{\ell,m,n\in\{-1,0,1\}}||r_i-r_j+{\ell}a_0+{m}a_1+{n}a_2||_2"/>
+
+Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;||r||_2"/> denotes the usual 2-norm (Euclidean norm).  Distances defined in this way (left side above) are used for all pairwise distances in the miniapp, including all Jastrow factors.
