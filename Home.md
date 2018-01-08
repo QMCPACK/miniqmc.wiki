@@ -132,7 +132,23 @@ The sample positions are generated from each other in sequence in the following 
 
 Here, ![f12] is a list of 3N gaussian distributed random numbers, ![f13] is a uniformly 
 distributed random number, and ![f14] is a ratio that depends on the value and the 
-gradient of the wavefunction ![f15].
+gradient of the wavefunction ![f15].  The repeated calculation of the wavefunction's value, gradient, laplacian as well as ratios of wavefunction values dominate the cost of QMC calculations. 
+
+The analytic form of the wavefunction used in the miniapp is a product of a symmetric term (identical under exchange of like-spin electrons), known as the Jastrow factor, and an antisymmetric term (changes sign with exchange) called a Slater determinant:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;\Psi(R)=e^{-J(R)}D^\uparrow(R^\uparrow)D^\downarrow(R^\downarrow)"/>
+
+The Jastrow factor is split into one-, two-, and three-body terms
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;J(R)=J_1(R)+J_2(R)+J_3(R)"/>
+
+The Slater determinant is actually a product of two determinants, one for up electrons and one for down electrons.  The determinants are composed of single particle orbitals <img src="https://latex.codecogs.com/svg.latex?\Large&space;\phi_i"/>, which are each (complex) scalar valued functions of three spatial variables:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;D^\uparrow=det(\{\phi^\uparrow_i(r_{\uparrow{j}})\})"/>
+<br>
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;D^\uparrow=det(\{\phi^\uparrow_i(r_{\uparrow{j}})\})"/>
+
+The sections that follow describe the overall computational algorithm of QMC and provide a finer level of detail regarding the form of each wavefunction component. 
 
 [f1]: http://chart.apis.google.com/chart?cht=tx&chl=R=[r_1,r_2,\ldots,r_N]
 [f2]: http://chart.apis.google.com/chart?cht=tx&chl=\Psi
@@ -394,7 +410,7 @@ one for electron-ion distances, as follows:
 <br>
 <img src="https://latex.codecogs.com/svg.latex?\Large&space;d^{eI}_{ik}=|r_i-r_k|"/>
 
-Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_i,\,r_j"/> are electron positions and <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_k"/> is an atom/ion position.
+Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_i,\,r_j"/> are electron positions and <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_k"/> is an atom/ion position.  The distance tables are updated following each successful single electron Monte Carlo move.
 
 As mentioned above, these distances are defined in the minimum image convention.  If <img src="https://latex.codecogs.com/svg.latex?\Large&space;a_0,\,a_1,\,a_2"/> are the simulation cell lattice vectors, then each distance is defined as the shortest of 27 possible "images" (arising from all neighboring cells in periodic boundary conditions):
 
