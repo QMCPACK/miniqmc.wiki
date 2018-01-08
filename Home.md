@@ -279,6 +279,37 @@ greater due to overall higher performance. Physics-based alternative
 representations are being explored in current BES-funded work, e.g. optimizing
 the grid spacing based on the nature of the orbitals.
 
+B-splines form a basis that is used to represent the single particle 
+orbitals and also terms in the Jastrow factors discussed next. A single 
+(or cardinal) cubic B-spline is given by
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;B^3(x)=\frac{2}{3}-|x|^2+\frac{1}{2}|x|^3\qquad\,\,\,0\leq|x|<1"  />
+<br>
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;B^3(x)=\frac{1}{6}(2-|x|)^3\qquad\qquad1\leq|x|<2"  />
+<br>
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;B^3(x)=0\qquad\qquad\qquad\,\,\,\,\,\,\,otherwise"  />
+
+A basis of splines in one dimension is comprised of a set of shifted copies of 
+the cardinal B-spline:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;B^3_m(x)=B^3(x-m)"/>
+
+A three dimensional B-spline basis is formed by direct product:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;B^3_\mu(u)=B^3(x-m_1)B^3(y-m_2)B^3(z-m_3)"/>
+
+with <img src="https://latex.codecogs.com/svg.latex?\Large&space;\mu=(m_1,m_2,m_3)\,\,u=(x,y,z)"/>.
+The full basis size is <img src="https://latex.codecogs.com/svg.latex?\Large&space;M=M_1*M_2*M_3"/> 
+with <img src="https://latex.codecogs.com/svg.latex?\Large&space;m_1\in[0,M_1),\,m_2\in[0,M_2),\,m_3\in[0,M_3)"/>.
+
+Each orbital entering the determinant parts of the wavefunction is expressed in 
+the 3D B-spline basis as:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;\phi_k(r)=\sum_\mu{p}_{k\mu}B^3_\mu(\delta{r}^{-1}r)"/>
+
+where <img src="https://latex.codecogs.com/svg.latex?\Large&space;\delta{r}"/> is a matrix with row vectors 
+related to the simulation cell lattice vectors <img src="https://latex.codecogs.com/svg.latex?\Large&space;\{a_i\}"/> by <img src="https://latex.codecogs.com/svg.latex?\Large&space;\delta{r}_i=a_i/M_i"/>.  
+At each point <img src="https://latex.codecogs.com/svg.latex?\Large&space;r"/> in the simulation cell, only 64 B-spline basis functions are non-zero and so obtaining the value and derivatives of a given orbital at a given point in space requires loading in a set of 64 coefficients/parameters (from <img src="https://latex.codecogs.com/svg.latex?\Large&space;\{p_{k\mu}\}"/>) along with evaluations of shifted copies of the cardinal spline.
 
 
 ### Jastrow factors (1-,2-, and 3-body)
@@ -294,7 +325,28 @@ tasking or stream programming approach, or by a runtime. The amount of work in
 each term varies with physical system and chosen parameterization, so a fixed
 decomposition will not be optimal.
 
+Jastrow factors represent electronic correlation, or in other words, the way 
+electrons move around atoms/ions or other electrons in a solid.  The correlations 
+are decomposed into 1-body (electron-ion), 2-body (electron-electron), and 3-body 
+(electron-electron-ion) terms.
 
+The one- and two-body terms implemented in the miniapp are similar in form:
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;J_1(R)=\sum_{\sigma\in\{\uparrow,\downarrow\}}\sum_{i=0}^{N_\sigma}\sum_{I\in\{ions\}}\sum_{k=0}^{N_I}u_I(|r_{\sigma{i}}-r_{Ik}|)"/>
+<br>
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;J_2(R)=\sum_{\sigma\in\{\uparrow,\downarrow\}}\sum_{i=0}^{N_\sigma}\sum_{\sigma'\in\{\uparrow,\downarrow\}}\sum_{j=0}^{N_{\sigma'}}u_{\sigma,\sigma'}(|r_{\sigma{i}}-r_{\sigma'j}|)"/>
+
+Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;\sigma"/> represents the electron spin 
+(up or down), <img src="https://latex.codecogs.com/svg.latex?\Large&space;I"/> refers to the ionic species 
+(e.g. Ni or O for nickel oxide), <img src="https://latex.codecogs.com/svg.latex?\Large&space;N_\sigma"/> is the 
+number of electrons having a given spin, and <img src="https://latex.codecogs.com/svg.latex?\Large&space;N_I"/> 
+is the number of atoms/ions of species <img src="https://latex.codecogs.com/svg.latex?\Large&space;I"/>. Terms with spin labels exchanged are treated identically (i.e. <img src="https://latex.codecogs.com/svg.latex?\Large&space;u_{\uparrow\uparrow}=u_{\downarrow\downarrow},\,u_{\uparrow\downarrow}=u_{\downarrow\uparrow}"/>).
+
+Each one dimensional function (<img src="https://latex.codecogs.com/svg.latex?\Large&space;u_I(|r|)\,I\in\{ions\}"/>, <img src="https://latex.codecogs.com/svg.latex?\Large&space;u_{\uparrow\uparrow}(|r|),\,u_{\uparrow\downarrow}(|r|)}"/>) is represented with a one dimensional basis of cubic B-splines
+
+<img src="https://latex.codecogs.com/svg.latex?\Large&space;u(|r|)=\sum_{m=0}^Mp_mB^3_m(M|r|/r_c)"/>
+
+Here <img src="https://latex.codecogs.com/svg.latex?\Large&space;r_c"/> is a cutoff radius and <img src="https://latex.codecogs.com/svg.latex?\Large&space;u(|r|>r_c)=0"/>.
 
 ### Distance tables
 
