@@ -292,7 +292,7 @@ For every proposed electron move the
 value, gradient and laplacian of N orbitals are evaluated at a random particle
 position, where N is the number of electrons. Additional evaluations are
 performed for the energy. For this reason, the choice of the orbital
-representation is crucial for efficiency. This mini-app will focus on evaluating
+representation is crucial for efficiency. This mini-app evaluates
 3D tri-cubic B-splines which have been shown to be among the most efficient
 choices in condensed phases. Because many splines are evaluated simultaneously,
 data layout and memory hierarchy considerations are critical for high
@@ -391,8 +391,7 @@ As a particle-based method, many operations in DMC require knowledge of the
 distance between electrons or between electrons and atoms. This is quadratically
 scaling work, and as the system size increases this becomes time consuming.
 Under periodic boundary conditions, minimum image conventions must be
-applied to every distance computation. In this mini-app, which potentially can
-be fused with the Jastrow factor mini-app, we will explore the required
+applied to every distance computation. In this mini-app, we explore the required
 technique to perform this task efficiently and portably: the nature of the
 algorithms leads to a strong sensitivity to data layout. Currently the threaded
 CPU implementation maintains explicit lists of particle distances, while the GPU
