@@ -1,10 +1,9 @@
-# How to build and run miniQMC
 
-### Prerequisites
+## Prerequisites
 * CMake
 * C/C++ compilers with C++11 support
 * BLAS/LAPACK, numerical library, use platform-optimized libraries
-### Build miniQMC
+## Build miniQMC
 ```
 cd build
 cmake -DCMAKE_C_COMPILER=mpicc -DCMAKE_CXX_COMPILER=mpicxx ..
@@ -47,7 +46,7 @@ QMC_MIXED_PRECISION Build the mixed precision (mixing double/float) version (1:y
                     Use float and double for base and full precision.
 ```
 
-### Check builds
+## Check builds
 Executables are created in ./bin folder.
 There are a few of them
 ```
@@ -59,11 +58,11 @@ miniqmc              # runs a fake DMC and report the time spent in each compone
 It is recommended to run all the check_XXX routines.
 They report either "All checking pass!" or a failure message indicating where the failure is.
 
-### Run executables
+## Run executables
 all the executables can run without any arguments and input files, namely default setting.
 If more controls is needed, query by -h option to print out available options.
 
-### Benchmark
+## Benchmark
 This is an example how miniqmc reports. The default setting is a fake DMC run mimicing the NiO 32 atom cell simulation.
 ```
 ================================== 
