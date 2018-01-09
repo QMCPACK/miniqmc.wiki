@@ -71,7 +71,7 @@ miniQMC is designed to exercise the simulation of any problem size. This is real
 "2 2 1" | 128 | 1536
 "2 2 2" | 256 | 3072
 "4 2 2" | 512 | 6144
-"4 4 2" | 512 | 12288
+"4 4 2" | 1024 | 12288
 
 ## Benchmark
 This is an example how miniqmc reports. The default setting is a fake DMC run mimicing the NiO 32 atom cell simulation.
