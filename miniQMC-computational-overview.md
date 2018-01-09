@@ -31,8 +31,8 @@ as:
 4.      for particle i = 1...N do
 5.        set r'_i = r_i + del
 6.        let R' = {r_1...r'_i...r_N}
-7.        ratio p = Psi_T(R')/ Psi_T(R) (Jastrow factors, 3D B-Spline)
-8.        derivatives \nabla_i Psi_T, \nalba^2_i Psi_T (Jastrow factors, 3D B-Spline)
+7.        ratio p = Psi_T(R')/ Psi_T(R) (Jastrow factors, 3D B-Spline, Determinants)
+8.        derivatives \nabla_i log(Psi_T), \nalba^2_i log(Psi_T) (Jastrow factors, 3D B-Spline, Determinants)
 9.        if r --> r' is accepted then
 10.         update state of a walker (Inverse Update)
 11.       end if
