@@ -11,7 +11,9 @@ space. The walkers in an ensemble are tightly coupled through a trial energy
 `E_T` and a feedback mechanism to keep the average population at the target
 10^5-10^6 walkers. This leads to a fluctuating population and necessitates
 shuffling of walkers among processing units to maintain load balance at an
-appropriate interval. Most of the computational time is spent on evaluations of
+appropriate interval. 
+
+Most of the computational time is spent on evaluations of
 ratios (L7), derivatives (L8), energies (L13), and state updates when Monte
 Carlo moves are accepted (L10). Profiling the QMCPACK code shows the dominant
 kernels are the evaluation of the particle-based Jastrow functions and 3D
