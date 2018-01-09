@@ -62,6 +62,17 @@ They report either "All checking pass!" or a failure message indicating where th
 all the executables can run without any arguments and input files, namely default setting.
 If more controls is needed, query by -h option to print out available options.
 
+miniQMC is designed to exercise the simulation of any problem size. This is realized by tiling the reference 32 atom cell NiO via `-g` option accessible on every executable.
+
+-g arguement | number of atoms | number of electrons
+---- | --- | ---
+"1 1 1" | 32 | 384
+"2 1 1" | 64 | 768
+"2 2 1" | 128 | 1536
+"2 2 2" | 256 | 3072
+"4 2 2" | 512 | 6144
+"4 4 2" | 512 | 12288
+
 ## Benchmark
 This is an example how miniqmc reports. The default setting is a fake DMC run mimicing the NiO 32 atom cell simulation.
 ```
