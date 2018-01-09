@@ -1,4 +1,3 @@
-# miniQMC computational overview
 
 The most important real-space approach is the diffusion Monte Carlo algorithm
 (DMC), where an ensemble of walkers (population) is propagated stochastically
