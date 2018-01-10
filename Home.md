@@ -1,12 +1,15 @@
 # Welcome to the miniQMC wiki!
 
+# Introduction
+This miniapp contains a simplified but computationally accurate implementation of the real space quantum Monte Carlo algorithms implemented in the full production [QMCPACK](https://github.com/QMCPACK/qmcpack) application. The miniapp is designed to enable tests of different programming methodologies, optimizations and algorithms.
+
 ## [How to build and run miniQMC](https://github.com/QMCPACK/miniqmc/wiki/How-to-build-and-run-miniQMC)
 ## [miniQMC computational overview](https://github.com/QMCPACK/miniqmc/wiki/miniqmc-computational-overview)
 
 ## Basic quantum Monte Carlo and miniQMC
 The basic task of quantum Monte Carlo is to obtain the total energy 
 of a quantum mechanical system composed of mobile electrons and immobile 
-ions.  The system miniQMC is based on is nickel oxide (NiO), in which 
+atoms.  The simulated system miniQMC is based on is bulk nickel oxide (NiO), in which 
 nickel and oxygen atoms are arranged in a 3D checkerboard pattern (crystal). 
 A fixed number of immobile atoms (e.g. 16 nickel and 16 oxygen) are set 
 inside a box with periodic boundary conditions along with the physically 
