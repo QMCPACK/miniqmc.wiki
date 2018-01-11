@@ -63,7 +63,7 @@ The Slater determinant is actually a product of two determinants, one for up ele
 <br>
 <img src="https://latex.codecogs.com/svg.latex?\Large&space;D^\uparrow=det(\{\phi^\uparrow_i(r_{\uparrow{j}})\})"/>
 
-The sections that follow describe the overall computational algorithm of QMC and provide a finer level of detail regarding the form of each wavefunction component. 
+The [miniQMC computational overview](https://github.com/QMCPACK/miniqmc/wiki/miniqmc-computational-overview) page describes the overall computational algorithm of QMC and provides a finer level of detail regarding the form of each wavefunction component. 
 
 [f1]: http://chart.apis.google.com/chart?cht=tx&chl=R=[r_1,r_2,\ldots,r_N]
 [f2]: http://chart.apis.google.com/chart?cht=tx&chl=\Psi
