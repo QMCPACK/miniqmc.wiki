@@ -32,6 +32,8 @@ CMAKE_CXX_FLAGS     Set the C++ flags.  Note: to prevent default debug/release f
                     Also supported: CMAKE_CXX_FLAGS_DEBUG, CMAKE_CXX_FLAGS_RELEASE,
                                     CMAKE_CXX_FLAGS_RELWITHDEBINFO
 ```
+For the moment, XL is identified as Clang by CMake, adding ```-DCMAKE_CXX_COMPILER_ID='XL'``` to cmake works around the issue.
+
  * Key QMC build options
  
 ```
