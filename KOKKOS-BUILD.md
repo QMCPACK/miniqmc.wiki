@@ -4,6 +4,7 @@ To build with Kokkos, first checkout github.com/kokkos/kokkos.git .  Let's assum
       -DKOKKOS_PREFIX=${KOKKOS_ROOT} \
       -DKOKKOS_ARCH="Power8" \
       -DKOKKOS_ENABLE_OPENMP=true \
+      -DKOKKOS_ENABLE_EXPLICIT_INSTANTIATION=false \
       -DCMAKE_CXX_FLAGS="-Drestrict=__restrict__ -D__forceinline=inline" .. 
 ```
 The CMAKE_CXX_FLAGS are to deal with the handling of the "restrict" and "__forceinline" keywords that appear in miniqmc.  Analogous flags for different compilers can be found in their reference.
@@ -17,6 +18,7 @@ For CUDA, assuming a Power8 host and a P100 Nvidia Card, we use the following:
       -DKOKKOS_ARCH="Power8;Pascal60" \
       -DKOKKOS_ENABLE_CUDA_UVM=true \
       -DKOKKOS_ENABLE_CUDA_LAMBDA=true \
+      -DKOKKOS_ENABLE_EXPLICIT_INSTANTIATION=false \
       -DCMAKE_CXX_COMPILER=${KOKKOS_ROOT}/bin/nvcc_wrapper \
       -DCMAKE_CXX_FLAGS="-Drestrict=__restrict__ -D__forceinline=inline " .. 
 ```
