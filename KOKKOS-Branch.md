@@ -1,3 +1,4 @@
+# Build instructions
 To build with Kokkos, first checkout github.com/kokkos/kokkos.git .  Let's assume you've placed the top level Kokkos directory in ${KOKKOS_ROOT}.  Then, navigate to the miniqmc/build directory.  The following cmake command will build for a Power8 based CPU with OpenMP threading, assuming the GCC compiler is used:
 ```
 > cmake -DQMC_USE_KOKKOS=1 \
@@ -24,5 +25,8 @@ For CUDA, assuming a Power8 host and a P100 Nvidia Card, we use the following:
 ```
 KOKKOS_ENABLE_CUDA=true and KOKKOS_ENABLE_CUDA_UVM=true must be set.  Notice also that the compiler CMAKE_CXX_COMPILER is hijacked by the Kokkos nvcc wrapper.  
 
- 
-
+# Know Issues/Limitations
+## Mac OS X
+Kokkos CMake needs to be patched on Apple, https://github.com/kokkos/kokkos/pull/1701/files
+## Precision Level
+Kokkos views do not exist to for single precision, thus you must use QMC_MIXED_PRECISION=0
