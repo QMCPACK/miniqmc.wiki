@@ -4,7 +4,7 @@ Check out `OMP_offload` branch
 ```
 git co OMP_offload
 ```
-See build options in miniQMC [How-to](https://github.com/QMCPACK/miniqmc/wiki#how-to-guides) Guides.
+See build options in miniQMC [How-to](https://github.com/QMCPACK/miniqmc/wiki#How-to-build-and-run-miniQMC) Guides.
 
 We introduce a new option `ENABLE_OFFLOAD` in the current CMake setting to turn on/off offloading.
 ```
