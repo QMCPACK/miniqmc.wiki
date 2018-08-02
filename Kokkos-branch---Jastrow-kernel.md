@@ -3,7 +3,7 @@ Please refer to [Nick's](https://github.com/QMCPACK/miniqmc/wiki/KOKKOS-Branch) 
 
 # Current status of Jastrow kernel
 In the current version relevant data structures have been converted into Views which is the Kokkos abstraction for multidimensional arrays with template parameters controlling in which memory space (host or device) the data resides and which data layout is imposed.
-The relevant changes are made to ``src/QMCWaveFunctions/Jastrow/TwoBodyJastrow.h`` and ``src/QMCWaveFunctions/Jastrow/BsplineFunctor.h``.
+The relevant changes are made to ``src/QMCWaveFunctions/Jastrow/TwoBodyJastrow.h`` and  ``src/QMCWaveFunctions/Jastrow/BsplineFunctor.h``.
 
 In general, we first add the Kokkos header:
 ```
