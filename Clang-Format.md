@@ -1,6 +1,6 @@
 # Building "enhanced" clang-format
 
-##On OSX
+## On OSX
 
 First install llvm with homebrew if you haven't already. Also install ninja, its much more efficient than make for a giant project like this. This might work with homebrew gcc too, I doubt it will work for apples compilers.
 
