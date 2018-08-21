@@ -32,6 +32,6 @@ It accepts command line arguments `-a, -g, -w, -a, -f, -m, -n`
 ### Benchmark example
 ```OMP_NUM_THREADS=10 ./bin/check_spo -g "2 2 2" -f -w 128 -n 5```
 
-# Known Issues/Limitations
-
-_Notes about the limitations of either the miniapp or Kokkos_
+## Known Issues/Limitations
+1. When offloading is enabled, the code is verified on Summit (Power9+Volta) with the IBM XL compiler.
+1. X86+Nvidia GPU verification is pending due to the [patch](https://reviews.llvm.org/D47849) of llvm.
