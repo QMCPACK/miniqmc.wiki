@@ -31,3 +31,5 @@ It accepts command line arguments `-a, -g, -w, -a, -f, -m, -n`
 ```
 ### Benchmark example
 ```OMP_NUM_THREADS=10 ./bin/check_spo -g "2 2 2" -f -w 128 -n 5```
+
+# Known Issues/Limitations
