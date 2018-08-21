@@ -27,5 +27,7 @@ KOKKOS_ENABLE_CUDA=true and KOKKOS_ENABLE_CUDA_UVM=true must be set.  Notice als
 
 # Known Issues/Limitations
 
+_Notes about the limitations of either the miniapp or Kokkos_
+
 ## Precision Level
 Kokkos views do not exist to for single precision, thus you must use QMC_MIXED_PRECISION=0
