@@ -25,7 +25,7 @@ For CUDA, assuming a Power8 host and a P100 Nvidia Card, we use the following:
 ```
 KOKKOS_ENABLE_CUDA=true and KOKKOS_ENABLE_CUDA_UVM=true must be set.  Notice also that the compiler CMAKE_CXX_COMPILER is hijacked by the Kokkos nvcc wrapper.  
 
-# Know Issues/Limitations
+# Known Issues/Limitations
 
 ## Precision Level
 Kokkos views do not exist to for single precision, thus you must use QMC_MIXED_PRECISION=0
