@@ -19,18 +19,22 @@ For the moment, XL is identified as Clang by CMake (<3.11), the following workar
 
 ### Run
 Offload feature is currently implemented on `check_spo` miniapp.
-It accepts command line arguments `-a, -g, -w, -a, -f, -m, -n`
+It accepts command line arguments `-a, -g, -w, -a, -m, -n`
 ```
 -a size of each spline tile
 -g adjusts supercell size
 -w number of walkers. Equal to the number of CPU threads if not specified.
--f avoid transfer back data for checking. Must be used when measuring performance.
 -a tiling (cache blocking) size. Equal to the number of splines if not specified.
 -m spline mesh "px py pz"
 -n number of iterations
 ```
+
+The old check_spo is renamed as check_spo_batched. The following option is only available with check_spo_batched
+```
+-f avoid transfer back data for checking. Must be used when measuring performance.
+```
 ### Benchmark example
-```OMP_NUM_THREADS=10 ./bin/check_spo -g "2 2 2" -f -w 128 -n 5```
+```OMP_NUM_THREADS=10 ./bin/check_spo -g "2 2 2" -w 128 -n 5```
 
 ## Known Issues/Limitations
 1. When offloading is enabled, the code is verified on Summit (Power9+Volta) with the IBM XL compiler.
