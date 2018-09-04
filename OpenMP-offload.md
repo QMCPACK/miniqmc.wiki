@@ -12,16 +12,14 @@ We introduce a new option `ENABLE_OFFLOAD` in the current CMake setting to turn 
  -DENABLE_OFFLOAD=0  # default, offload to CPU host
 ```
 Currently, the offload feature is supported on XL and Clang compilers.
-Clang requires `OLCF_CUDA_ROOT` environment variable pointing to the CUDA install folder.
 
 For the moment, XL is identified as Clang by CMake (<3.11), the following workaround solves the issue.
 ```cmake -DCMAKE_CXX_COMPILER="mpixlC" -DCMAKE_CXX_COMPILER_ID='XL' -DENABLE_OFFLOAD=1 ..```
 
 ### Run
 Offload feature is currently implemented on `check_spo` miniapp.
-It accepts command line arguments `-a, -g, -w, -a, -m, -n`
+It accepts command line arguments `-g, -w, -a, -m, -n`
 ```
--a size of each spline tile
 -g adjusts supercell size
 -w number of walkers. Equal to the number of CPU threads if not specified.
 -a tiling (cache blocking) size. Equal to the number of splines if not specified.
