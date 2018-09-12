@@ -24,7 +24,19 @@ For CUDA, assuming a Power8 host and a P100 Nvidia Card, we use the following:
       -DCMAKE_CXX_FLAGS="-Drestrict=__restrict__ -D__forceinline=inline " .. 
 ```
 KOKKOS_ENABLE_CUDA=true and KOKKOS_ENABLE_CUDA_UVM=true must be set.  Notice also that the compiler CMAKE_CXX_COMPILER is hijacked by the Kokkos nvcc wrapper.  
+# Runtime Instructions
+## OpenMP
+It is recommended that the following run time variables be set:
+* export OMP_PROC_BIND=spread
+* export OMP_PLACES=threads
+* export OMP_NUM_THREADS=[put available/desired number of threads here]
 
+Moreover, for asynchronous multi-walker moves using the partition_master construct, nested threading must be enabled.  This is done with the following:
+* export OMP_NESTED=true
+* export OMP_NUM_THREADS=[comma separated list]
+
+See https://gcc.gnu.org/onlinedocs/libgomp/OMP_005fNUM_005fTHREADS.html
+ 
 # Known Issues/Limitations
 
 _Notes about the limitations of either the miniapp or Kokkos_
