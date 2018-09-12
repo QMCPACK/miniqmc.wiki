@@ -17,7 +17,7 @@ For the moment, XL is identified as Clang by CMake (<3.11), the following workar
 ```cmake -DCMAKE_CXX_COMPILER="mpixlC" -DCMAKE_CXX_COMPILER_ID='XL' -DENABLE_OFFLOAD=1 ..```
 
 ### Run
-Offload feature is currently implemented on `check_spo` miniapp.
+Offload feature is currently implemented on `miniqmc` miniapp.
 It accepts command line arguments `-g, -w, -a, -m, -n`
 ```
 -g adjusts supercell size
