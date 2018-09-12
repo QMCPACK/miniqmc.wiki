@@ -32,7 +32,7 @@ The old check_spo is renamed as check_spo_batched. The following option is only 
 -f avoid transfer back data for checking. Must be used when measuring performance.
 ```
 ### Benchmark example
-```OMP_NUM_THREADS=10 ./bin/check_spo -g "2 2 2" -w 128 -n 5```
+```OMP_NUM_THREADS=10 ./bin/miniqmc -g "2 2 1"```
 
 ## Known Issues/Limitations
 1. When offloading is enabled, the code is verified on Summit (Power9+Volta) with the IBM XL compiler.
