@@ -5,3 +5,6 @@ In miniQMC, the timer is `Update/Determinant`.  In QMCPACK, the timer is `DiracD
 
 The acceptance ratio option (`-r`) affects the number of inverse updates performed.
 The default setting is 0.5, which corresponds the acceptance ratio of a VMC run.   To more accurately reproduce a DMC run, use an acceptance ratio 0.99 (`-r 0.99`)
+
+
+To more closely reproduce the number of calls from the DMC NiO test cases, use "-n 25 -r 0.999"
