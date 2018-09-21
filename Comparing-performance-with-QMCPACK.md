@@ -7,4 +7,8 @@ The acceptance ratio option (`-r`) affects the number of inverse updates perform
 The default setting is 0.5, which corresponds the acceptance ratio of a VMC run.   To more accurately reproduce a DMC run, use an acceptance ratio 0.99 (`-r 0.99`)
 
 
-To more closely reproduce the number of calls from the DMC NiO test cases, use "-n 25 -r 0.999"
+To more closely reproduce the number of calls from the DMC NiO test cases, use "-n 25 -r 0.999".
+
+The QMCPACK timer for the main part of the particle loop is `DMCUpdatePbyP::movePbyP`, and this corresponds with the miniQMC timer `Diffusion`.
+
+The non-local pseudopotential in QMCPACK is `Hamiltonian::NonLocalECP` and in miniQMC is `Pseudopotential`.
