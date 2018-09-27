@@ -1,7 +1,6 @@
 The key kernels from QMCPACK are present in miniQMC, but the relative importance of each kernel may not be retained.
 
 The [inverse determinant update](miniQMC-computational-overview#determinant-update-inverse-matrix-update) is an N^3 operation, and increasingly dominates the run time as the system size increases.
-In miniQMC, the timer is `Update/Determinant`.  In QMCPACK, the timer is `DiracDeterminantBase::update`
 
 The acceptance ratio option (`-r`) affects the number of inverse updates performed.
 The default setting is 0.5, which corresponds the acceptance ratio of a VMC run.   To more accurately reproduce a DMC run, use an acceptance ratio 0.99 (`-r 0.99`)
@@ -9,9 +8,20 @@ The default setting is 0.5, which corresponds the acceptance ratio of a VMC run.
 
 To more closely reproduce the number of calls from the DMC NiO test cases, use "-n 25 -r 0.999".
 
-The QMCPACK timer for the main part of the particle loop is `DMCUpdatePbyP::movePbyP`, and this corresponds with the miniQMC timer `Diffusion`.
 
-The non-local pseudopotential in QMCPACK is `Hamiltonian::NonLocalECP` and in miniQMC is `Pseudopotential`.
+The non-local pseudopotential evaluation in QMCPACK is also part of the miniapp, but is not part of the core particle movement loop.
+
+Kernel | QMCPACK timer name | MiniQMC timer name
+-------|--------------------|-------------------
+Total (core particle loop)  | `DMCUpdatePbyP::movePbyP` | `Diffusion`
+Inverse matrix update | `DiracDeterminantBase::update` | `Update/Determinant`
+Single Particle Orbitals | `DiracDeterminantBase::spovgl` | `New Gradient/Single-Particle Orbitals`
+Two body Jastrow | `WaveFunction::J2_bspline_accept_reject` | `Update/TwoBodyJastrow`
+...              | `WaveFunction::J2_bspline_VGL` | `New Gradient/TwoBodyJastrow`
+Distance tables  | `ParticleSet::makeMove` |  `Diffusion/Make move`
+...              | `ParticleSet::setActive` | `Diffusion/Set active`
+...              | `ParticleSet::donePbyP` | `Diffusion/Accept move`
+Non-local pseudopotential (not part of core loop) | `Hamiltonian::NonLocalECP` | `Pseudopotential`
 
 ### Comparing times
 
