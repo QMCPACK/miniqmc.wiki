@@ -20,7 +20,7 @@ Two body Jastrow | `WaveFunction::J2_bspline_accept_reject` | `Update/TwoBodyJas
 ...              | `WaveFunction::J2_bspline_VGL` | `New Gradient/TwoBodyJastrow`
 Distance tables  | `ParticleSet::makeMove` |  `Diffusion/Make move`
 ...              | `ParticleSet::setActive` | `Diffusion/Set active`
-...              | `ParticleSet::donePbyP` | `Diffusion/Accept move`
+...              | `ParticleSet::acceptMove` | `Diffusion/Accept move`
 Non-local pseudopotential (not part of core loop) | `Hamiltonian::NonLocalECP` | `Pseudopotential`
 
 ### Comparing times
