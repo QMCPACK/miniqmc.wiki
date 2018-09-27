@@ -12,3 +12,13 @@ To more closely reproduce the number of calls from the DMC NiO test cases, use "
 The QMCPACK timer for the main part of the particle loop is `DMCUpdatePbyP::movePbyP`, and this corresponds with the miniQMC timer `Diffusion`.
 
 The non-local pseudopotential in QMCPACK is `Hamiltonian::NonLocalECP` and in miniQMC is `Pseudopotential`.
+
+### Comparing times
+
+Time fraction for MiniQMC vs. QMCPACK. Run on dual-socket Skylake 8180.  First grouping of bars (lighter colors) is miniQMC. Second grouping of bars (darker colors) is QMCPACK.  Each bar in the grouping is a different thread count (1, 14, 28, and 56). 
+[[figures/qmcpack/qmcpack_miniqmc_time_fraction.png|alt=Time fraction for MiniQMC vs. QMCPACK]]
+
+Absolute times using "-n 25 -r 0.999".  These runs use 14 threads.
+[[figures/qmcpack/runtime_qmcpack_miniqmc.png|alt=Time fraction for MiniQMC vs. QMCPACK]]
+
+
