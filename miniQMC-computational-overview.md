@@ -94,7 +94,7 @@ the Fahy formula variant are:
 3. `vtemp = ratio_inv * Dtil[p,:] * b` (DGEMV)
 4. `vtemp[p] = 1.0 - ratio_inv` (scalar update)
 5. `rcopy = Dtil[p,:]` (vector update)
-6. `Dtil = rcopy X v_temp` (DGER outer product)
+6. `Dtil = Dtil - rcopy X v_temp` (DGER outer product)
 
 For Sherman-Morrison, the steps go as:
 1. `delta_b = b - D[p,:]` (vector subtraction)
