@@ -52,6 +52,7 @@ In order to build, you need to download and checkout the development branch of K
 > cd build
 ```
 For a CPU build, first identify the architecture of the CPU you will use.  On the left is the architecture name for the CPU type on the right.
+```
 AMDAVX	AMD CPU
 ARMv80	ARMv8.0 Compatible CPU
 ARMv81	ARMv8.1 Compatible CPU
@@ -67,6 +68,7 @@ BDW	Intel Broadwell Xeon E-class CPUs
 SKX	Intel Sky Lake Xeon E-class HPC CPUs (AVX512)
 KNC	Intel Knights Corner Xeon Phi
 KNL	Intel Knights Landing Xeon Phi
+```
 
 Now plug this into a cmake command like so after setting KOKKOS_ROOT to the directory where you have KOKKOS.
 ```
@@ -88,6 +90,7 @@ make miniqmc_sync_move_noref
 The code can now be run as bin/miniqmc_sync_move_noref -g "2 1 1" -n 5 -r 0.99 -16.
 
 For the GPU, things are similar, but the list of GPU architectures includes:
+```
 Kepler30	NVIDIA Kepler generation CC 3.0
 Kepler32	NVIDIA Kepler generation CC 3.2
 Kepler35	NVIDIA Kepler generation CC 3.5
@@ -99,6 +102,7 @@ Pascal60	NVIDIA Pascal generation CC 6.0
 Pascal61	NVIDIA Pascal generation CC 6.1
 Volta70	NVIDIA Volta generation CC 7.0
 Volta72	NVIDIA Volta generation CC 7.2
+```
 
 On a P8+ P100 system you use:
 ```
