@@ -11,10 +11,7 @@ We introduce a new option `ENABLE_OFFLOAD` in the current CMake setting to turn 
  -DENABLE_OFFLOAD=1  # offload to accelerators like GPU
  -DENABLE_OFFLOAD=0  # default, offload to CPU host
 ```
-Currently, the offload feature is supported on XL and Clang compilers.
-
-For the moment, XL is identified as Clang by CMake (<3.11), the following workaround solves the issue.
-```cmake -DCMAKE_CXX_COMPILER="mpixlC" -DCMAKE_CXX_COMPILER_ID='XL' -DENABLE_OFFLOAD=1 ..```
+`OFFLOAD_TARGET` can be used to select a offload target if multiple targets are supported by the compiler, for example Clang and GNU.
 
 ### Run
 Offload feature is currently implemented on `miniqmc` miniapp.
@@ -34,6 +31,35 @@ The old check_spo is renamed as check_spo_batched. The following option is only 
 ### Benchmark example
 ```OMP_NUM_THREADS=10 ./bin/miniqmc -g "2 2 1"```
 
-## Known Issues/Limitations
-1. When offloading is enabled, the code is verified on Summit (Power9+Volta) with the IBM XL compiler.
-1. X86+Nvidia GPU verification is pending due to the [patch](https://reviews.llvm.org/D47849) of llvm.
+## Build recipes
+**Update on Nov 17th 2019**
+### IBM XL
+```cmake -DCMAKE_CXX_COMPILER=xlC_r -DENABLE_OFFLOAD=1 ..```
+
+With old version of CMake (<3.11), XL is identified as Clang. The following workaround solves the issue
+
+```cmake -DCMAKE_CXX_COMPILER=xlC_r -DCMAKE_CXX_COMPILER_ID='XL' -DENABLE_OFFLOAD=1 ..```
+
+### LLVM Clang
+```
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 ..
+```
+### AMD AOMP
+```
+cmake -D CMAKE_CXX_COMPILER=clang++ \
+      -D CMAKE_CXX_FLAGS="-march=native -Xopenmp-target=amdgcn-amd-amdhsa -march=gfx906" \
+      -D OFFLOAD_TARGET="amdgcn-amd-amdhsa" \
+      -D ENABLE_OFFLOAD=1 ..
+```
+### GNU GCC
+```
+cmake -D CMAKE_CXX_COMPILER=g++ -D ENABLE_OFFLOAD=1 ..
+```
+### Cray
+```
+module load craype-accel-nvidia60
+cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
+```
+
+### PGI
+Not yet supported.
