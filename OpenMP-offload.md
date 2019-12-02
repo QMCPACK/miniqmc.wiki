@@ -76,9 +76,9 @@ Not yet supported.
 | check_spo_batched | FR | P | P | P | FL | - |
 | miniqmc_sync_move | FR | P | P | P | FL | - |
 
-* AOMP 0.7-5 or maybe ROCm has regression and caused linux kernel segfault.
+* AOMP 0.7-5 or maybe ROCm has regression and caused linux kernel segfault. https://github.com/ROCm-Developer-Tools/aomp/issues/45
 * Cray 9.1 inherits Clang 9 math function issues.
-
+* GNU 9.2 https://gcc.gnu.org/bugzilla/show_bug.cgi?id=92553
 ```
 P pass
 F fail
