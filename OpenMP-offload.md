@@ -69,7 +69,7 @@ Not yet supported.
 |---|---|---|---|---|---|---|
 | device | NV | AMD | NV | NV | NV | AMD |
 | math header conflict | F | P | P | P | P | - |
-| math linker error | P | P | P | P | P | - |
+| math linker error | P | P | P | F | P | - |
 | declare target static data | P | P | P | P | F | - |
 | static linking | F | P | P | P | F | - |
 | check_spo | FR | FW | P | P | FL | - |
