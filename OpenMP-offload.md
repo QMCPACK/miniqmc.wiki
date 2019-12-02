@@ -82,8 +82,8 @@ Not yet supported.
 ```
 P pass
 F fail
-FL fail to link
-FR fail to run
-FW wrong results
+FL fail in linking
+FR fail in run
+FW fail with wrong results
 - not tested yet
 ```
