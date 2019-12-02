@@ -72,6 +72,8 @@ Not yet supported.
 | math linker error | P | P | P | F | P | - |
 | declare target static data | P | P | P | P | F | - |
 | static linking | F | P | P | P | F | - |
+| Async tasking | F | F | P | F | F | - |
+| multiple stream | F | P | P | F | F | - |
 | check_spo | FR | FW | P | P | FL | - |
 | check_spo_batched | FR | P | P | P | FL | - |
 | miniqmc_sync_move | FR | P | P | P | FL | - |
