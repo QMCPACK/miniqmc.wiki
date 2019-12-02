@@ -63,3 +63,27 @@ cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
 
 ### PGI
 Not yet supported.
+
+## pass/fail dashboard
+| Compiler | Clang 9 | AOMP 0.7-4 | XL 16.1.1-3 | Cray 9.0 | GCC 9.2 | GCC 10 |
+|---|---|---|---|---|---|---|
+| device | NV | AMD | NV | NV | NV | AMD |
+| math header conflict | F | P | P | P | P | - |
+| math linker error | P | P | P | P | P | - |
+| declare target static data | P | P | P | P | F | - |
+| static linking | F | P | P | P | F | - |
+| check_spo | FR | FW | P | P | FL | - |
+| check_spo_batched | FR | P | P | P | FL | - |
+| miniqmc_sync_move | FR | P | P | P | FL | - |
+
+* AOMP 0.7-5 or maybe ROCm has regression and caused linux kernel segfault.
+* Cray 9.1 inherits Clang 9 math function issues.
+
+```
+P pass
+F fail
+FL fail to link
+FR fail to run
+FW wrong results
+- not tested yet
+```
