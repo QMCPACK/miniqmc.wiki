@@ -42,8 +42,15 @@ With old version of CMake (<3.11), XL is identified as Clang. The following work
 
 ### LLVM Clang
 ```
-cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 ..
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 -D USE_OBJECT_TARGET=ON ..
 ```
+`-D USE_OBJECT_TARGET=ON` is used to workaround static linking issue.
+
+### Intel icpx
+```
+cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=1 -D OFFLOAD_TARGET="spir64" -D USE_OBJECT_TARGET=ON ..
+```
+
 ### AMD AOMP
 ```
 cmake -D CMAKE_CXX_COMPILER=clang++ \
@@ -68,15 +75,15 @@ Not yet supported.
 | Compiler | Clang 9 | AOMP 0.7-4 | XL 16.1.1-3 | Cray 9.0 | GCC 9.2 | GCC 10 |
 |---|---|---|---|---|---|---|
 | device | NV | AMD | NV | NV | NV | AMD |
-| math header conflict | F | P | P | P | P | - |
+| math header conflict | P | P | P | P | P | - |
 | math linker error | P | P | P | F | P | - |
 | declare target static data | P | P | P | P | F | - |
 | static linking | F | P | P | P | F | - |
 | Async tasking | F | F | P | F | F | - |
-| multiple stream | F | P | P | F | F | - |
-| check_spo | FR | FW | P | P | FL | - |
-| check_spo_batched | FR | P | P | P | FL | - |
-| miniqmc_sync_move | FR | P | P | P | FL | - |
+| multiple stream | P | P | P | F | F | - |
+| check_spo | P | FW | P | P | FL | - |
+| check_spo_batched | P | P | P | P | FL | - |
+| miniqmc_sync_move | P | P | P | P | FL | - |
 
 * AOMP 0.7-5 or maybe ROCm has regression and caused linux kernel segfault. https://github.com/ROCm-Developer-Tools/aomp/issues/45
 * Cray 9.1 inherits Clang 9 math function issues.
