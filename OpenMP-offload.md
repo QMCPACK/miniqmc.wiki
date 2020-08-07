@@ -48,9 +48,9 @@ cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 -D USE_OBJECT_TARGET=ON 
 
 ### Intel icpx
 ```
-cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=1 -D OFFLOAD_TARGET="spir64" -D USE_OBJECT_TARGET=ON ..
+cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=1 -D OFFLOAD_TARGET="spir64" ..
 ```
-
+Since beta08, `-D USE_OBJECT_TARGET=ON` is not needed any more.
 ### AMD AOMP
 ```
 cmake -D CMAKE_CXX_COMPILER=clang++ \
