@@ -54,9 +54,9 @@ Since beta08, `-D USE_OBJECT_TARGET=ON` is not needed any more.
 ### AMD AOMP
 ```
 cmake -D CMAKE_CXX_COMPILER=clang++ \
-      -D CMAKE_CXX_FLAGS="-march=native -Xopenmp-target=amdgcn-amd-amdhsa -march=gfx906" \
-      -D OFFLOAD_TARGET="amdgcn-amd-amdhsa" \
-      -D ENABLE_OFFLOAD=1 ..
+      -D ENABLE_OFFLOAD=1 \
+      -D OFFLOAD_TARGET=amdgcn-amd-amdhsa \
+      -D OFFLOAD_ARCH=gfx906 ..
 ```
 ### GNU GCC
 ```
