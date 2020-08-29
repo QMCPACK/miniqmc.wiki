@@ -72,7 +72,7 @@ cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
 Not yet supported.
 
 ## pass/fail dashboard
-| Compiler | Clang 11 | AOMP 11.5-0 | XL 16.1.1-5 | Cray 9.0 | GCC 9.2 | GCC 10 |
+| Compiler | Clang 11 | AOMP 11.8-0 | XL 16.1.1-5 | Cray 9.0 | GCC 9.2 | GCC 10 |
 |---|---|---|---|---|---|---|
 | device | NV | AMD | NV | NV | NV | AMD |
 | math header conflict | P | P | P | P | P | - |
@@ -81,7 +81,7 @@ Not yet supported.
 | static linking | F | P | P | P | F | - |
 | Async tasking | F | F | P | F | F | - |
 | multiple stream | P | P | P | F | F | - |
-| check_spo | P | FW | P | P | FL | - |
+| check_spo | P | P | P | P | FL | - |
 | check_spo_batched | P | P | P | P | FL | - |
 | miniqmc_sync_move | P | P | P | P | FL | - |
 
