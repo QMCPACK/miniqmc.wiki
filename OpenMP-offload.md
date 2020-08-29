@@ -79,7 +79,7 @@ cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
 Not yet tested.
 
 ## pass/fail dashboard
-| Compiler | Clang 11 | AOMP 11.8-0 | XL 16.1.1-5 | OneAPI beta08 | Cray 9.0 | GCC 9.2 | GCC 10 |
+| Compiler | Clang 11 | AOMP 11.8-0 | XL 16.1.1-5 | OneAPI beta08 | Cray 9.0 | GCC 10.2 | GCC 10 |
 |---|---|---|---|---|---|---|---|
 | device | NVIDIA | AMD | NVIDIA | Intel | NVIDIA | NVIDIA | AMD |
 | math header conflict | P | P | P | P | P | P | - |
