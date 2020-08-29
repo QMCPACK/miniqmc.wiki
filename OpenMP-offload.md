@@ -87,8 +87,8 @@ Not yet tested.
 | math linker error | Pass | Pass | Pass | Pass | Fail | Pass | - |
 | declare target static data | Pass | Pass | Pass | - | Pass | Fail | - |
 | static linking | Fail | Pass | Pass | Pass | Pass | - | - |
-| Async tasking | Fail | Fail | Pass | Fail | Fail | - | - |
-| multiple stream | Pass | Pass | Pass | Fail | Fail | - | - |
+| Async tasking | FC | FC | Pass | FC | FC | - | - |
+| multiple stream | Pass | Pass | Pass | FC | FC | - | - |
 | check_spo | Pass | Pass | Pass | Pass | Pass | - | - |
 | check_spo_batched | Pass | Pass | Pass | Pass | Pass | - | - |
 | miniqmc_sync_move | Pass | Pass | Pass | Pass | Pass | - | - |
@@ -97,10 +97,8 @@ Not yet tested.
 * Cray 9.1 inherits Clang 9 math function issues.
 * GNU 9.2 https://gcc.gnu.org/bugzilla/show_bug.cgi?id=92553
 ```
-P pass
-F fail
-FL fail in linking
-FR fail in run
-FW fail with wrong results
+Pass the intended feature is supported and runs corrected.
+Fail can be in compile, link and run or incorrect results.
+FC functionally correct, run with correct results.
 - not tested yet
 ```
