@@ -53,6 +53,8 @@ Last verified on beta08
 ```
 cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=1 -D OFFLOAD_TARGET=spir64 -DCMAKE_EXE_LINKER_FLAGS="-device-math-lib=fp64,fp32" ..
 ```
+On some systems, forcing LIBOMPTARGET_PLUGIN=OPENCL is needed.
+
 ### AMD AOMP
 Last verified on 11.8
 ```
