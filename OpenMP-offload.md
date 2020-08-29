@@ -93,12 +93,11 @@ Not yet tested.
 | check_spo_batched | Pass | Pass | Pass | Pass | Pass | - | - |
 | miniqmc_sync_move | Pass | Pass | Pass | Pass | Pass | - | - |
 
-* AOMP 0.7-5 or maybe ROCm has regression and caused linux kernel segfault. https://github.com/ROCm-Developer-Tools/aomp/issues/45
-* Cray 9.1 inherits Clang 9 math function issues.
-* GNU 9.2 https://gcc.gnu.org/bugzilla/show_bug.cgi?id=92553
 ```
 Pass the intended feature is supported and runs corrected.
 Fail can be in compile, link and run or incorrect results.
 FC functionally correct, run with correct results.
 - not tested yet
 ```
+* Cray 9.1 inherits Clang 9 math function issues.
+* GNU 9.2 https://gcc.gnu.org/bugzilla/show_bug.cgi?id=92553
