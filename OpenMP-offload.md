@@ -82,16 +82,16 @@ Not yet tested.
 | Compiler | Clang 11 | AOMP 11.8-0 | XL 16.1.1-5 | OneAPI beta08 | Cray 9.0 | GCC 10.2 | GCC 10 |
 |---|---|---|---|---|---|---|---|
 | device | NVIDIA | AMD | NVIDIA | Intel | NVIDIA | NVIDIA | AMD |
-| math header conflict | P | P | P | P | P | P | - |
-| complex arithmetic | P | P | P | P | F | - | - |
-| math linker error | P | P | P | P | F | P | - |
-| declare target static data | P | P | P | - | P | F | - |
-| static linking | F | P | P | P | P | - | - |
-| Async tasking | F | F | P | F | F | - | - |
-| multiple stream | P | P | P | F| F | - | - |
-| check_spo | P | P | P | P | P | - | - |
-| check_spo_batched | P | P | P | P | P | - | - |
-| miniqmc_sync_move | P | P | P | P | P | - | - |
+| math header conflict | Pass | Pass | Pass | Pass | Pass | Pass | - |
+| complex arithmetic | Pass | Pass | Pass | Pass | Fail | - | - |
+| math linker error | Pass | Pass | Pass | Pass | Fail | Pass | - |
+| declare target static data | Pass | Pass | Pass | - | Pass | Fail | - |
+| static linking | Fail | Pass | Pass | Pass | Pass | - | - |
+| Async tasking | Fail | Fail | Pass | Fail | Fail | - | - |
+| multiple stream | Pass | Pass | Pass | Fail | Fail | - | - |
+| check_spo | Pass | Pass | Pass | Pass | Pass | - | - |
+| check_spo_batched | Pass | Pass | Pass | Pass | Pass | - | - |
+| miniqmc_sync_move | Pass | Pass | Pass | Pass | Pass | - | - |
 
 * AOMP 0.7-5 or maybe ROCm has regression and caused linux kernel segfault. https://github.com/ROCm-Developer-Tools/aomp/issues/45
 * Cray 9.1 inherits Clang 9 math function issues.
