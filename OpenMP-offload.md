@@ -34,6 +34,7 @@ The old check_spo is renamed as check_spo_batched. The following option is only 
 ## Build recipes
 **Update on Nov 17th 2019**
 ### IBM XL
+Last verified on 16.1.1-5
 ```cmake -DCMAKE_CXX_COMPILER=xlC_r -DENABLE_OFFLOAD=1 ..```
 
 With old version of CMake (<3.11), XL is identified as Clang. The following workaround solves the issue
@@ -41,17 +42,19 @@ With old version of CMake (<3.11), XL is identified as Clang. The following work
 ```cmake -DCMAKE_CXX_COMPILER=xlC_r -DCMAKE_CXX_COMPILER_ID='XL' -DENABLE_OFFLOAD=1 ..```
 
 ### LLVM Clang
+Last verified on 11-RC2
 ```
 cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 -D USE_OBJECT_TARGET=ON ..
 ```
 `-D USE_OBJECT_TARGET=ON` is used to workaround static linking issue.
 
-### Intel icpx
+### Intel OneAPI
+Last verified on beta08
 ```
-cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=1 -D OFFLOAD_TARGET="spir64" ..
+cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=1 -D OFFLOAD_TARGET=spir64 -DCMAKE_EXE_LINKER_FLAGS="-device-math-lib=fp64,fp32" ..
 ```
-Since beta08, `-D USE_OBJECT_TARGET=ON` is not needed any more.
 ### AMD AOMP
+Last verified on 11.8
 ```
 cmake -D CMAKE_CXX_COMPILER=clang++ \
       -D ENABLE_OFFLOAD=1 \
@@ -59,17 +62,19 @@ cmake -D CMAKE_CXX_COMPILER=clang++ \
       -D OFFLOAD_ARCH=gfx906 ..
 ```
 ### GNU GCC
+Last verified on 9.2
 ```
 cmake -D CMAKE_CXX_COMPILER=g++ -D ENABLE_OFFLOAD=1 ..
 ```
-### Cray
+### Cray Clang
+Last verified on 9.0
 ```
 module load craype-accel-nvidia60
 cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
 ```
 
 ### PGI
-Not yet supported.
+Not yet tested.
 
 ## pass/fail dashboard
 | Compiler | Clang 11 | AOMP 11.8-0 | XL 16.1.1-5 | Cray 9.0 | GCC 9.2 | GCC 10 |
