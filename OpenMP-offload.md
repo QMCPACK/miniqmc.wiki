@@ -79,18 +79,19 @@ cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
 Not yet tested.
 
 ## pass/fail dashboard
-| Compiler | Clang 11 | AOMP 11.8-0 | XL 16.1.1-5 | Cray 9.0 | GCC 9.2 | GCC 10 |
-|---|---|---|---|---|---|---|
-| device | NV | AMD | NV | NV | NV | AMD |
-| math header conflict | P | P | P | P | P | - |
-| math linker error | P | P | P | F | P | - |
-| declare target static data | P | P | P | P | F | - |
-| static linking | F | P | P | P | F | - |
-| Async tasking | F | F | P | F | F | - |
-| multiple stream | P | P | P | F | F | - |
-| check_spo | P | P | P | P | FL | - |
-| check_spo_batched | P | P | P | P | FL | - |
-| miniqmc_sync_move | P | P | P | P | FL | - |
+| Compiler | Clang 11 | AOMP 11.8-0 | XL 16.1.1-5 | OneAPI beta08 | Cray 9.0 | GCC 9.2 | GCC 10 |
+|---|---|---|---|---|---|---|---|
+| device | NVIDIA | AMD | NVIDIA | Intel | NVIDIA | NVIDIA | AMD |
+| math header conflict | P | P | P | P | P | P | - |
+| complex arithmetic | P | P | P | P | F | - | - |
+| math linker error | P | P | P | P | F | P | - |
+| declare target static data | P | P | P | - | P | F | - |
+| static linking | F | P | P | P | P | - | - |
+| Async tasking | F | F | P | F | F | - | - |
+| multiple stream | P | P | P | F| F | - | - |
+| check_spo | P | P | P | P | P | - | - |
+| check_spo_batched | P | P | P | P | P | - | - |
+| miniqmc_sync_move | P | P | P | P | P | - | - |
 
 * AOMP 0.7-5 or maybe ROCm has regression and caused linux kernel segfault. https://github.com/ROCm-Developer-Tools/aomp/issues/45
 * Cray 9.1 inherits Clang 9 math function issues.
