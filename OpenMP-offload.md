@@ -75,8 +75,11 @@ module load craype-accel-nvidia60
 cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
 ```
 
-### PGI
-Not yet tested.
+### NVHPC (PGI)
+```
+cmake -DCMAKE_CXX_COMPILER=nvc++ -DENABLE_OFFLOAD=ON -DOFFLOAD_ARCH=cc80 -DQMC_MIXED_PRECISION=ON ..
+```
+The compiler is buggy `map(always)`
 
 ## pass/fail dashboard
 | Compiler | Clang 11 | AOMP 11.8-0 | XL 16.1.1-5 | OneAPI beta08 | Cray 9.0 | GCC 10.2 | GCC 10 |
