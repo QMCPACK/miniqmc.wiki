@@ -101,5 +101,3 @@ Fail can be in compile, link and run or incorrect results.
 FC functionally correct, run with correct results.
 (R) regression in the current release.
 ```
-* Cray 9.1 inherits Clang 9 math function issues.
-* GNU 9.2 https://gcc.gnu.org/bugzilla/show_bug.cgi?id=92553
