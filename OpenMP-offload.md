@@ -87,7 +87,7 @@ The compiler is buggy `map(always)`
 | device                     | NVIDIA | AMD  | NVIDIA | Intel   | NVIDIA | NVIDIA | NVIDIA |
 | math header conflict       | Pass   | Pass | Pass   | Pass    | Pass   | Pass   | Pass   |
 | complex arithmetic         | Pass   | Pass | Pass   | Pass    | Fail   | Pass   | Pass   |
-| math linker error          | Pass   | Pass | Pass   | Pass    | Fail   | Pass   | Fail   |
+| math linker error          | Pass   | Pass | Pass   | Pass    | Pass   | Pass   | Fail   |
 | static linking             | Fail   | Pass | Pass   | Pass    | Pass   | Pass   | Pass   |
 | Async tasking              | Pass   | FC   | Pass   | FC      | FC     | FC     | Fail   |
 | multiple streams           | Pass   | Pass | Pass   | FC      | FC     | FC     | Pass   |
