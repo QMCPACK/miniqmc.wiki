@@ -82,15 +82,15 @@ cmake -DCMAKE_CXX_COMPILER=nvc++ -DENABLE_OFFLOAD=ON -DOFFLOAD_ARCH=cc80 -DQMC_M
 The compiler is buggy `map(always)`
 
 ## pass/fail dashboard
-| Compiler | Clang 12.0.0rc3 | AOMP 11.12-0 | XL 16.1.1-5 | OneAPI 2021.2.0 | Cray 11.0.2 | GCC 10.2 | NVHPC 21.02 |
+| Compiler | Clang 12.0.0rc3 | AOMP 11.12-0 | XL 16.1.1-5 | OneAPI 2021.2.0 | Cray 11.0.2 | GCC 11dev 20210315 | NVHPC 21.02 |
 |---|---|---|---|---|---|---|---|
 | device                     | NVIDIA | AMD  | NVIDIA | Intel   | NVIDIA | NVIDIA | NVIDIA |
 | math header conflict       | Pass   | Pass | Pass   | Pass    | Pass   | Pass   | Pass   |
 | complex arithmetic         | Pass   | Pass | Pass   | Pass    | Fail   | Pass   | Pass   |
 | math linker error          | Pass   | Pass | Pass   | Pass    | Fail   | Pass   | Fail   |
 | static linking             | Fail   | Pass | Pass   | Pass    | Pass   | Pass   | Pass   |
-| Async tasking              | Pass   | FC   | Pass   | FC      | FC     | Fail   | Fail   |
-| multiple streams           | Pass   | Pass | Pass   | FC      | FC     | Pass   | Pass   |
+| Async tasking              | Pass   | FC   | Pass   | FC      | FC     | FC     | Fail   |
+| multiple streams           | Pass   | Pass | Pass   | FC      | FC     | FC     | Pass   |
 | check_spo                  | Pass   | Pass | Pass   | Pass(R) | Pass   | Pass   | Fail   |
 | check_spo_batched          | Pass   | Pass | Pass   | Pass(R) | Pass   | Pass   | Fail   |
 | miniqmc_sync_move          | Pass   | Pass | Pass   | Pass    | Pass   | Pass   | Pass   |
