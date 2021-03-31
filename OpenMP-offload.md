@@ -84,23 +84,22 @@ The compiler is buggy `map(always)`
 ## pass/fail dashboard
 | Compiler | Clang 12.0.0rc3 | AOMP 11.12-0 | XL 16.1.1-5 | OneAPI 2021.2.0 | Cray 11.0.2 | GCC 10.2 | NVHPC 21.02 |
 |---|---|---|---|---|---|---|---|
-| device | NVIDIA | AMD | NVIDIA | Intel | NVIDIA | NVIDIA | NVIDIA |
-| math header conflict | Pass | Pass | Pass | Pass | Pass | Pass | - |
-| complex arithmetic | Pass | Pass | Pass | Pass | Fail | - | - |
-| math linker error | Pass | Pass | Pass | Pass | Fail | Pass | - |
-| declare target static data | Pass | Pass | Pass | - | Pass | Fail | - |
-| static linking | Fail | Pass | Pass | Pass | Pass | - | - |
-| Async tasking | Pass | FC | Pass | FC | FC | - | - |
-| multiple stream | Pass | Pass | Pass | FC | FC | - | - |
-| check_spo | Pass | Pass | Pass | Pass | Pass | - | - |
-| check_spo_batched | Pass | Pass | Pass | Pass | Pass | - | - |
-| miniqmc_sync_move | Pass | Pass | Pass | Pass | Pass | - | - |
+| device                     | NVIDIA | AMD  | NVIDIA | Intel   | NVIDIA | NVIDIA | NVIDIA |
+| math header conflict       | Pass   | Pass | Pass   | Pass    | Pass   | Pass   | Pass   |
+| complex arithmetic         | Pass   | Pass | Pass   | Pass    | Fail   | Pass   | Pass   |
+| math linker error          | Pass   | Pass | Pass   | Pass    | Fail   | Pass   | Fail   |
+| static linking             | Fail   | Pass | Pass   | Pass    | Pass   | Pass   | Pass   |
+| Async tasking              | Pass   | FC   | Pass   | FC      | FC     | Fail   | Fail   |
+| multiple streams           | Pass   | Pass | Pass   | FC      | FC     | Pass   | Pass   |
+| check_spo                  | Pass   | Pass | Pass   | Pass(R) | Pass   | Pass   | Fail   |
+| check_spo_batched          | Pass   | Pass | Pass   | Pass(R) | Pass   | Pass   | Fail   |
+| miniqmc_sync_move          | Pass   | Pass | Pass   | Pass    | Pass   | Pass   | Pass   |
 
 ```
 Pass the intended feature is supported and runs corrected.
 Fail can be in compile, link and run or incorrect results.
 FC functionally correct, run with correct results.
-- not tested yet
+(R) regression in the current release.
 ```
 * Cray 9.1 inherits Clang 9 math function issues.
 * GNU 9.2 https://gcc.gnu.org/bugzilla/show_bug.cgi?id=92553
