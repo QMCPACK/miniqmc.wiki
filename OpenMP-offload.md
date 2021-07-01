@@ -79,7 +79,6 @@ cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
 ```
 cmake -DCMAKE_CXX_COMPILER=nvc++ -DENABLE_OFFLOAD=ON -DOFFLOAD_ARCH=cc80 -DQMC_MIXED_PRECISION=ON ..
 ```
-The compiler is buggy `map(always)`
 
 ## pass/fail dashboard
 | Compiler | Clang 12.0.0rc3 | AOMP 11.12-0 | XL 16.1.1-5 | OneAPI 2021.2.0 | Cray 11.0.2 | GCC 11dev 20210315 | NVHPC 21.02 |
