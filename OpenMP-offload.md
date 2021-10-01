@@ -44,7 +44,10 @@ With old version of CMake (<3.11), XL is identified as Clang. The following work
 ### LLVM Clang
 Last verified on 11-RC2
 ```
+# NVIDIA
 cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 -D USE_OBJECT_TARGET=ON ..
+# AMD
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 -D USE_OBJECT_TARGET=ON -D OFFLOAD_TARGET=amdgcn-amd-amdhsa -D OFFLOAD_ARCH=gfx906 -DCMAKE_CXX_FLAGS="-mllvm -openmp-opt-disable=true" -DCMAKE_EXE_LINKER_FLAGS=-lm ..
 ```
 `-D USE_OBJECT_TARGET=ON` is used to workaround static linking issue.
 
