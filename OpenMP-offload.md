@@ -35,7 +35,7 @@ The old check_spo is renamed as check_spo_batched. The following option is only 
 **Update on Nov 17th 2019**
 ### IBM XL
 Last verified on 16.1.1-5
-```cmake -DCMAKE_CXX_COMPILER=xlC_r -DENABLE_OFFLOAD=1 ..```
+```cmake -DCMAKE_CXX_COMPILER=xlC_r -DENABLE_OFFLOAD=ON ..```
 
 With old version of CMake (<3.11), XL is identified as Clang. The following workaround solves the issue
 
@@ -45,16 +45,16 @@ With old version of CMake (<3.11), XL is identified as Clang. The following work
 Last verified on 11-RC2
 ```
 # NVIDIA
-cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 -D USE_OBJECT_TARGET=ON ..
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D USE_OBJECT_TARGET=ON ..
 # AMD
-cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=1 -D USE_OBJECT_TARGET=ON -D OFFLOAD_TARGET=amdgcn-amd-amdhsa -D OFFLOAD_ARCH=gfx906 -DCMAKE_EXE_LINKER_FLAGS=-lm ..
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D USE_OBJECT_TARGET=ON -D OFFLOAD_TARGET=amdgcn-amd-amdhsa -D OFFLOAD_ARCH=gfx906 -DCMAKE_EXE_LINKER_FLAGS=-lm ..
 ```
 `-D USE_OBJECT_TARGET=ON` is used to workaround static linking issue.
 
 ### Intel OneAPI
 Last verified on beta08
 ```
-cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=1 -D OFFLOAD_TARGET=spir64 -DCMAKE_EXE_LINKER_FLAGS="-device-math-lib=fp64,fp32" ..
+cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=ON -D OFFLOAD_TARGET=spir64 ..
 ```
 On some systems, forcing LIBOMPTARGET_PLUGIN=OPENCL is needed at runtime.
 
@@ -62,20 +62,20 @@ On some systems, forcing LIBOMPTARGET_PLUGIN=OPENCL is needed at runtime.
 Last verified on 11.8
 ```
 cmake -D CMAKE_CXX_COMPILER=clang++ \
-      -D ENABLE_OFFLOAD=1 \
+      -D ENABLE_OFFLOAD=ON \
       -D OFFLOAD_TARGET=amdgcn-amd-amdhsa \
       -D OFFLOAD_ARCH=gfx906 ..
 ```
 ### GNU GCC
 Last verified on 9.2
 ```
-cmake -D CMAKE_CXX_COMPILER=g++ -D ENABLE_OFFLOAD=1 ..
+cmake -D CMAKE_CXX_COMPILER=g++ -D ENABLE_OFFLOAD=ON ..
 ```
 ### Cray Clang
 Last verified on 9.0
 ```
 module load craype-accel-nvidia60
-cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=1 ..
+cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=ON ..
 ```
 
 ### NVHPC (PGI)
