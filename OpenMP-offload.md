@@ -72,10 +72,13 @@ Last verified on 9.2
 cmake -D CMAKE_CXX_COMPILER=g++ -D ENABLE_OFFLOAD=ON ..
 ```
 ### Cray Clang
-Last verified on 9.0
+Last verified on 14. Do not load any architectural module like craype-accel-amd-gfx90a
 ```
-module load craype-accel-nvidia60
-cmake -D CMAKE_CXX_COMPILER=CC -DQMC_MPI=ON ..
+cmake -D CMAKE_CXX_COMPILER=clang++ \
+      -D ENABLE_OFFLOAD=ON \
+      -D OFFLOAD_TARGET=amdgcn-amd-amdhsa \
+      -D OFFLOAD_ARCH=gfx90a \
+      -D QMC_MPI=ON ..
 ```
 
 ### NVHPC (PGI)
