@@ -42,14 +42,14 @@ With old version of CMake (<3.11), XL is identified as Clang. The following work
 ```cmake -DCMAKE_CXX_COMPILER=xlC_r -DCMAKE_CXX_COMPILER_ID='XL' -DENABLE_OFFLOAD=1 ..```
 
 ### LLVM Clang
-Last verified on 11-RC2
+Last verified on 15
 ```
 # NVIDIA
-cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D USE_OBJECT_TARGET=ON ..
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON ..
 # AMD
-cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D USE_OBJECT_TARGET=ON -D OFFLOAD_TARGET=amdgcn-amd-amdhsa -D OFFLOAD_ARCH=gfx906 -DCMAKE_EXE_LINKER_FLAGS=-lm ..
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D OFFLOAD_TARGET=amdgcn-amd-amdhsa -D OFFLOAD_ARCH=gfx906 ..
 ```
-`-D USE_OBJECT_TARGET=ON` is used to workaround static linking issue.
+~~`-D USE_OBJECT_TARGET=ON` is used to workaround static linking issue.~~ not needed since LLVM 15.
 
 ### Intel OneAPI
 Last verified on beta08
