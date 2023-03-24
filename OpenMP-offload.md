@@ -66,7 +66,7 @@ cmake -D CMAKE_CXX_COMPILER=clang++ \
       -D QMC_GPU_ARCHS=gfx906 ..
 ```
 ### GNU GCC
-Last verified on 13
+Last verified on 13 develop
 ```
 cmake -D CMAKE_CXX_COMPILER=g++ -D ENABLE_OFFLOAD=ON ..
 ```
