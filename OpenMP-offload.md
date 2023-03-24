@@ -8,8 +8,8 @@ See build options in miniQMC [How-to](https://github.com/QMCPACK/miniqmc/wiki/Ho
 
 We introduce a new option `ENABLE_OFFLOAD` in the current CMake setting to turn on/off offloading.
 ```
- -DENABLE_OFFLOAD=1  # offload to accelerators like GPU
- -DENABLE_OFFLOAD=0  # default, offload to CPU host
+ -DENABLE_OFFLOAD=ON   # offload to accelerators like GPU
+ -DENABLE_OFFLOAD=OFF  # default, CPU only
 ```
 `OFFLOAD_TARGET` can be used to select a offload target if multiple targets are supported by the compiler, for example Clang and GNU.
 
