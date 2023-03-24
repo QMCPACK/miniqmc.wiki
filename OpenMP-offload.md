@@ -45,9 +45,9 @@ With old version of CMake (<3.11), XL is identified as Clang. The following work
 Last verified on 15
 ```
 # NVIDIA
-cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON ..
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D QMC_GPU_ARCHS=sm_80 ..
 # AMD
-cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D OFFLOAD_TARGET=amdgcn-amd-amdhsa -D OFFLOAD_ARCH=gfx906 ..
+cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D QMC_GPU_ARCHS=gfx906 ..
 ```
 ~~`-D USE_OBJECT_TARGET=ON` is used to workaround static linking issue.~~ not needed since LLVM 15.
 
@@ -59,12 +59,11 @@ cmake -D CMAKE_CXX_COMPILER=icpx -D ENABLE_OFFLOAD=ON -D OFFLOAD_TARGET=spir64 .
 On some systems, forcing LIBOMPTARGET_PLUGIN=OPENCL is needed at runtime.
 
 ### AMD AOMP
-Last verified on 11.8
+Last verified on 17.0-0
 ```
 cmake -D CMAKE_CXX_COMPILER=clang++ \
       -D ENABLE_OFFLOAD=ON \
-      -D OFFLOAD_TARGET=amdgcn-amd-amdhsa \
-      -D OFFLOAD_ARCH=gfx906 ..
+      -D QMC_GPU_ARCHS=gfx906 ..
 ```
 ### GNU GCC
 Last verified on 9.2
@@ -81,9 +80,9 @@ cmake -D CMAKE_CXX_COMPILER=crayCC \
       -D QMC_MIXED_PRECISION=ON ..
 ```
 
-### NVHPC (PGI)
+### NVHPC
 ```
-cmake -DCMAKE_CXX_COMPILER=nvc++ -DENABLE_OFFLOAD=ON -DOFFLOAD_ARCH=cc80 -DQMC_MIXED_PRECISION=ON -DLAPACK_LIBRARIES="-llapack -lblas" -DCMAKE_EXE_LINKER_FLAGS=-pgf90libs ..
+cmake -DCMAKE_CXX_COMPILER=nvc++ -DENABLE_OFFLOAD=ON -DQMC_GPU_ARCHS=sm_80 -DQMC_MIXED_PRECISION=ON -DLAPACK_LIBRARIES="-llapack -lblas" -DCMAKE_EXE_LINKER_FLAGS=-pgf90libs ..
 ```
 
 ## pass/fail dashboard
