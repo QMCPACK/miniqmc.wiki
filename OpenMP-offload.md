@@ -42,7 +42,7 @@ With old version of CMake (<3.11), XL is identified as Clang. The following work
 ```cmake -DCMAKE_CXX_COMPILER=xlC_r -DCMAKE_CXX_COMPILER_ID='XL' -DENABLE_OFFLOAD=1 ..```
 
 ### LLVM Clang
-Last verified on 15
+Last verified on 16
 ```
 # NVIDIA
 cmake -D CMAKE_CXX_COMPILER=clang++ -D ENABLE_OFFLOAD=ON -D QMC_GPU_ARCHS=sm_80 ..
